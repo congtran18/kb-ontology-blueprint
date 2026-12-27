@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản Đồ Code &amp; Luồng Xử Lý Chi Tiết — KB Studio (KB-121 / KB-122 / KB-123)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-2: #090c10;
+      --card: #161b22;
+      --card-hi: #1c2129;
+      --surface: #1b212a;
+      --border: #2d333b;
+      --text: #f0f6fc;
+      --text-soft: #c9d1d9;
+      --muted: #8b949e;
+      --dim: #7d8590;
+      --sky: #58a6ff;
+      --simple-fg: #f0f6fc;
+      --emerald: #56d364;
+      --amber: #e3b341;
+      --rose: #ff7b72;
+      --purple: #d2a8ff;
+      --code-bg: #21262d;
+      --code-fg: #e6edf3;
+      --topbar-bg: rgba(13, 17, 23, .90);
+      --sidebar-w: 288px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, .55);
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-2: #ffffff;
+      --card: #ffffff;
+      --card-hi: #f3f4f6;
+      --surface: #f9fafb;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-soft: #32383f;
+      --muted: #59636e;
+      --dim: #656d76;
+      --sky: #0550ae;
+      --simple-fg: #1f2328;
+      --emerald: #116329;
+      --amber: #7d4e00;
+      --rose: #a40e26;
+      --purple: #6639ba;
+      --code-bg: #eff1f3;
+      --code-fg: #1f2328;
+      --topbar-bg: rgba(246, 248, 250, .92);
+      --shadow-sm: 0 1px 2px rgba(31, 35, 40, .06);
+      --shadow-md: 0 10px 26px rgba(31, 35, 40, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background-color .2s ease, color .2s ease;
+    }
+
+    :focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+    button, .chip, a { cursor: pointer; }
+
+    .read-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--sky);
+      z-index: 60;
+      transition: width .08s linear;
+    }
+
+    .ico {
+      width: 17px; height: 17px;
+      min-width: 0; max-width: 24px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -3px;
+    }
+    .ico-sm { width: 15px; height: 15px; min-width: 0; max-width: 20px; vertical-align: -2px; }
+    button svg { min-width: 0 !important; max-width: 22px; flex-shrink: 0; }
+
+    .layout { display: flex; min-height: 100vh; width: 100%; max-width: 100%; }
+
+    /* Sidebar */
+    aside.sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-2);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      overflow-y: auto;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform .22s ease, background-color .2s ease;
+    }
+    .brand {
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    .search-wrap { position: relative; }
+    .search-input-box { position: relative; display: flex; align-items: center; }
+    .search-input-box .s-ico { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+    .search-wrap input {
+      width: 100%;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 44px 9px 34px;
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .search-wrap input:focus { border-color: var(--sky); }
+    .kbd-badge {
+      position: absolute;
+      right: 8px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--card);
+      pointer-events: none;
+    }
+    .search-clear-inline {
+      display: none;
+      position: absolute;
+      right: 8px;
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .search-clear-inline.show { display: inline-flex; }
+    .search-clear-inline:hover { color: var(--text); border-color: var(--sky); }
+    .search-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    nav.toc { display: flex; flex-direction: column; gap: 3px; }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+    }
+    nav.toc a.dimmed-by-search { opacity: .35; }
+    nav.toc a:hover, nav.toc a.active {
+      color: var(--text);
+      background: var(--surface);
+      border-left-color: var(--sky);
+    }
+    .toc-n {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--sky);
+      min-width: 20px;
+      font-weight: 600;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, .65);
+      z-index: 35;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    main.content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 0 36px 96px;
+      max-width: 1260px;
+      width: 100%;
+      min-width: 0;
+    }
+    section.sec, .card, .grid-2 > *, .grid-3 > *, .t-item > *, .svg-card, .svg-wrap, .pre-wrap, .table-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      margin-bottom: 18px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .icon-btn:hover { border-color: var(--sky); background: var(--card-hi); }
+    .mobile-menu-btn { display: none; }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 26px; color: var(--text); line-height: 1.3; letter-spacing: -.01em; }
+    .hero p { margin: 0 0 16px; color: var(--text-soft); font-size: 15.5px; max-width: 880px; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--code-bg); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chip-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .chip {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--sky); color: var(--sky); background: var(--surface); }
+    .chip.active { border-color: var(--sky); color: var(--sky); background: rgba(88,166,255,.12); }
+
+    section.sec { margin-bottom: 42px; scroll-margin-top: 76px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .sec-head h2 { margin: 0; font-size: 21px; color: var(--text); letter-spacing: -.01em; }
+    .sec-kicker {
+      font-size: 11.5px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase;
+      color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .grid-2 > .card, .grid-3 > .card { display: flex; flex-direction: column; }
+    .grid-2 > .card > .tech-note, .grid-3 > .card > .tech-note { margin-top: auto; padding-top: 11px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card h3 { margin: 0 0 10px; font-size: 16.5px; color: var(--text); line-height: 1.45; }
+    .card h3 .ico { margin-right: 5px; color: var(--muted); }
+    .card h3 .tag { margin-left: 6px; vertical-align: 1px; }
+    .card h4 { margin: 18px 0 8px; font-size: 15px; color: var(--text); font-weight: 700; line-height: 1.45; }
+    .card p { margin: 0 0 10px; color: var(--text-soft); max-width: 78ch; }
+    .card p strong { color: var(--text); }
+    .card ul, .card ol { margin: 6px 0 0; padding-left: 20px; color: var(--text-soft); }
+    .card li { margin-bottom: 7px; }
+    .card li strong { color: var(--text); }
+
+    .box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      font-size: 14.5px;
+      border: 1px solid transparent;
+      border-left-width: 4px;
+      color: var(--text-soft);
+    }
+    .box strong { color: var(--text); }
+    .box-title { font-weight: 700; margin-bottom: 6px; line-height: 1.45; }
+    .box-title .ico { margin-right: 6px; }
+    .box.eli5 { background: var(--surface); border-color: var(--border); border-left-color: var(--sky); }
+    .box.eli5 .box-title { color: var(--sky); }
+    .box.warn { background: rgba(210,153,34,.08); border-color: rgba(210,153,34,.25); border-left-color: var(--amber); }
+    .box.warn .box-title { color: var(--amber); }
+    .box.danger { background: rgba(248,81,73,.08); border-color: rgba(248,81,73,.25); border-left-color: var(--rose); }
+    .box.danger .box-title { color: var(--rose); }
+    .box.ok { background: rgba(63,185,80,.08); border-color: rgba(63,185,80,.24); border-left-color: var(--emerald); }
+    .box.ok .box-title { color: var(--emerald); }
+
+    .tag {
+      font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .t-green { background: rgba(63,185,80,.12); color: var(--emerald); border-color: rgba(63,185,80,.30); }
+    .t-sky { background: rgba(88,166,255,.12); color: var(--sky); border-color: rgba(88,166,255,.30); }
+    .t-amber { background: rgba(210,153,34,.12); color: var(--amber); border-color: rgba(210,153,34,.30); }
+    .t-rose { background: rgba(248,81,73,.12); color: var(--rose); border-color: rgba(248,81,73,.30); }
+    .t-purple { background: rgba(163,113,247,.12); color: var(--purple); border-color: rgba(163,113,247,.30); }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: .875em;
+      color: var(--code-fg);
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .pre-wrap { position: relative; margin: 10px 0; max-width: 100%; min-width: 0; }
+    pre {
+      background: #0b0f14;
+      border: 1px solid #2d333b;
+      border-radius: 10px;
+      padding: 15px 98px 15px 16px;
+      max-width: 100%;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e6edf3;
+      margin: 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 9px; right: 9px;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #c9d1d9;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .copy-btn:hover { background: #21262d; color: #f0f6fc; border-color: #58a6ff; }
+    .copy-btn.copied { border-color: #3fb950; color: #56d364; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-soft); line-height: 1.55; }
+    td strong { color: var(--text); }
+    th { background: var(--card-hi); color: var(--text); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; }
+    tr:last-child td { border-bottom: none; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--bg-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; font-family: inherit;
+      min-height: 40px;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--sky); }
+    .tab-btn.active { background: var(--surface); color: var(--sky); border-color: var(--sky); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .timeline { display: flex; flex-direction: column; gap: 12px; }
+    .t-item {
+      display: grid; grid-template-columns: 42px 1fr; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .t-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--sky); font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .t-title { font-weight: 700; color: var(--text); margin-bottom: 5px; font-size: 15px; }
+    .t-simple { color: var(--simple-fg); font-size: 14.5px; margin-bottom: 6px; font-weight: 500; }
+    .t-tech {
+      color: var(--text-soft);
+      font-size: 13.3px;
+      line-height: 1.58;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--bg-2);
+      border: 1px dashed var(--border);
+      border-left: 3px solid var(--sky);
+      border-radius: 8px;
+    }
+
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+    .term-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 7px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.45;
+    }
+    .term-body { color: var(--text-soft); font-size: 14.2px; line-height: 1.62; }
+    .term-body strong { color: var(--text); }
+
+    .tech-note {
+      margin-top: 12px;
+      padding: 11px 14px;
+      background: var(--bg-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 13.6px;
+      color: var(--text-soft);
+      line-height: 1.58;
+    }
+    .tech-note-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .tech-note strong { color: var(--text); }
+
+    .svg-card {
+      background: #0b0f14;
+      border: 1px solid #2d333b;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    [data-theme="light"] .svg-card { border-color: var(--border); box-shadow: var(--shadow-md); }
+    .svg-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #12171f;
+      border-bottom: 1px solid #2d333b;
+    }
+    .svg-cap { font-size: 12px; font-weight: 600; color: #8b949e; letter-spacing: .2px; }
+    .svg-wrap { position: relative; background: #0b0f14; padding: 14px 16px; overflow-x: auto; margin: 0; }
+    .svg-card .svg-wrap { border: none; border-radius: 0; }
+    .svg-wrap > svg { width: 100%; min-width: 780px; height: auto; display: block; }
+    .grid-2 .svg-wrap > svg, .svg-wrap > svg.svg-compact { min-width: 0; }
+    .zoom-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 8px; border: 1px solid #30363d;
+      background: #1b212a; color: #c9d1d9; font-size: 12px; font-weight: 600; font-family: inherit;
+      flex-shrink: 0;
+    }
+    .zoom-btn svg { width: 14px !important; height: 14px !important; min-width: 0 !important; }
+    .zoom-btn:hover { border-color: #58a6ff; color: #f0f6fc; background: #21262d; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: rgba(9, 12, 16, .88); padding: 24px; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%; max-width: 1360px; max-height: 92vh;
+      background: #0b0f14; border: 1px solid #30363d; border-radius: 14px;
+      padding: 18px; overflow: auto; box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #2d333b;
+      color: #f0f6fc; font-weight: 700;
+    }
+    .modal-body svg { width: 100%; height: auto; min-width: 0 !important; display: block; }
+
+    .empty-state {
+      display: none; text-align: center; padding: 36px 24px;
+      background: var(--card); border: 1px dashed var(--border); border-radius: 14px; margin: 20px 0;
+    }
+    .empty-state.show { display: block; }
+    .hidden-by-search { display: none !important; }
+
+    .tracer-box {
+      margin-top: 18px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .tracer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .tracer-head h4 { margin: 0 !important; font-size: 15px; }
+    .tracer-controls { display: flex; align-items: center; gap: 8px; }
+    .tracer-nav {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    }
+    .tracer-pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; font-family: inherit;
+    }
+    .tracer-pill:hover { border-color: var(--sky); color: var(--text); }
+    .tracer-pill.active { background: rgba(88,166,255,.14); border-color: var(--sky); color: var(--sky); }
+    .tracer-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .tracer-kv {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .tracer-k {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .35px;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .tracer-v { font-size: 13.8px; color: var(--text-soft); line-height: 1.55; overflow-wrap: anywhere; }
+    .tracer-v code { font-size: 12.5px; }
+
+    .flow-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin: 6px 0 10px; padding: 8px 12px;
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 9px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .flow-strip strong { color: var(--text); }
+    .flow-pill {
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.8px; color: var(--sky);
+    }
+    .code-guide {
+      margin: 10px 0 22px; padding: 12px 16px;
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--emerald);
+      border-radius: 9px; font-size: 13.8px; color: var(--text-soft);
+    }
+    .code-guide-title { font-weight: 700; color: var(--emerald); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px; }
+    .code-guide ol { margin: 0; padding-left: 18px; }
+    .code-guide li { margin-bottom: 5px; line-height: 1.55; }
+    .code-guide li:last-child { margin-bottom: 0; }
+
+    /* Clean lightweight code token colors on dark #0b0f14 */
+    pre .hl-c { color: #8b949e; font-style: italic; }
+    pre .hl-k { color: #79c0ff; font-weight: 500; }
+    pre .hl-a { color: #e3b341; font-weight: 600; }
+    pre .hl-s { color: #7ee787; }
+
+    @media (max-width: 960px) {
+      aside.sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+      aside.sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 10px 0; flex-wrap: nowrap; }
+      .topbar-badge { display: none; }
+      #themeToggleBtn { white-space: nowrap; flex-shrink: 0; }
+      main.content { margin-left: 0; padding: 0 16px 72px; }
+      section.sec { scroll-margin-top: 66px; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 22px; }
+      .grid-2, .grid-3, .tracer-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      body { font-size: 15px; }
+      main.content { padding: 0 12px 64px; }
+      .sec-head { margin-bottom: 12px; gap: 6px; }
+      .sec-head h2 { font-size: 18px; line-height: 1.35; }
+      .hero { padding: 16px 14px; margin-bottom: 18px; }
+      .hero h1 { font-size: 19.5px; }
+      .hero p { font-size: 14.5px; }
+      .pill { width: 100%; font-size: 12.2px; padding: 6px 10px; line-height: 1.4; }
+      .pill code { white-space: nowrap; }
+      .card { padding: 14px 13px; border-radius: 10px; margin-bottom: 14px; }
+      .card h3 { font-size: 15.5px; }
+      .card h4 { font-size: 14.5px; margin: 14px 0 6px; }
+      .t-item { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+      .t-badge { width: 28px; height: 28px; font-size: 12.5px; border-radius: 7px; }
+      .t-simple { font-size: 14px; }
+      .t-tech, .code-guide { padding: 10px 12px; font-size: 13.2px; }
+      pre { padding: 40px 11px 12px; font-size: 12px; line-height: 1.55; -webkit-overflow-scrolling: touch; }
+      .copy-btn { top: 7px; right: 7px; padding: 4px 9px; font-size: 11.5px; }
+      .svg-toolbar { padding: 7px 10px; gap: 8px; }
+      .svg-cap { font-size: 11.5px; line-height: 1.35; }
+      .zoom-btn { padding: 5px 9px; font-size: 11.5px; white-space: nowrap; }
+      .svg-wrap { padding: 10px; -webkit-overflow-scrolling: touch; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      th, td { padding: 9px 10px; font-size: 13px; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .tab-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 8px 12px; }
+      .tracer-box { padding: 12px; }
+      .tracer-controls { width: 100%; justify-content: space-between; }
+      .tracer-nav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .tracer-pill { white-space: nowrap; flex-shrink: 0; font-size: 12px; }
+      .flow-strip { padding: 8px 10px; font-size: 12px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-dialog { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="read-progress" id="readProgress"></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebarNav" aria-label="Điều hướng bản đồ code">
+    <div class="brand">
+      <div class="brand-title">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 18 22 12 16 6"/><path d="M8 6 2 12 8 18"/></svg>
+        Bản Đồ Code Thực Chiến
+      </div>
+      <div class="brand-sub">Cấu trúc thư mục thật, luồng lắp ghép IoC &amp; code mô phỏng KB-122 / KB-123</div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-input-box">
+        <svg class="ico ico-sm s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" aria-label="Tìm file, hàm hoặc ticket" placeholder="Tìm file, hàm, KB-122..." />
+        <span class="kbd-badge" id="searchKbdBadge" aria-hidden="true">⌘K</span>
+        <button type="button" class="search-clear-inline" id="searchClearInline" aria-label="Xóa từ khóa">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="searchStatus" class="search-hint">Gõ để lọc nhanh toàn bộ trang</div>
+    </div>
+
+    <nav class="toc" id="tocNav">
+      <a href="#sec-0"><span class="toc-n">00</span> 5 Cơ Chế Gốc Của Codebase</a>
+      <a href="#sec-1"><span class="toc-n">01</span> Cây Thư Mục &amp; Bản Đồ File</a>
+      <a href="#sec-2"><span class="toc-n">02</span> Luồng IoC &amp; Khởi Động Lambda</a>
+      <a href="#sec-3"><span class="toc-n">03</span> Code Mô Phỏng KB-122 (DB)</a>
+      <a href="#sec-4"><span class="toc-n">04</span> Code Mô Phỏng KB-123 (Job AI)</a>
+      <a href="#sec-5"><span class="toc-n">05</span> Đường Chạy Thật Từ A → Z</a>
+      <a href="#sec-6"><span class="toc-n">06</span> Bẫy Hay Nhầm &amp; Checklist PR</a>
+      <a href="#sec-7"><span class="toc-n">07</span> Kho Code Thật Trong kb-100-wt</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      Đối chiếu trực tiếp từ code thật trong <code>kb-100-wt</code>, <code>AGENTS.md</code> và 4 ticket <code>KB-100</code>, <code>KB-121</code>, <code>KB-122</code>, <code>KB-123</code>.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Mở mục lục">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          Mục lục
+        </button>
+        <span class="tag t-green topbar-badge">Dựa trên kb-100-wt + Jira KB-121/122/123</span>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Đổi giao diện Sáng hoặc Tối" aria-pressed="false">
+          <svg class="ico ico-sm" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="themeLabel">Chế độ Sáng</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1>Bản Đồ Cấu Trúc Code, Cơ Chế Lắp Ghép &amp; Luồng Code Mô Phỏng (KB-121 → KB-123)</h1>
+      <p>Tài liệu này đi thẳng vào <strong>cách code hoạt động bên trong <code>genai-kb-studio-backend</code></strong>: thư mục nào giữ mảnh nào, các hàm gọi nhau ra sao từ lúc Lambda tỉnh dậy, và toàn bộ code mô phỏng chuẩn team cho 2 ticket bạn sắp đụng là <strong><code>KB-122</code></strong> (Database) và <strong><code>KB-123</code></strong> (Lambda + AI Drafting).</p>
+      <div class="badges">
+        <span class="pill"><span class="dot" style="background:var(--sky)"></span> Đọc code mẫu ở: <code>kb-100-wt/</code></span>
+        <span class="pill"><span class="dot" style="background:var(--emerald)"></span> Epic chính: <code>KB-121</code> (Market Ontology Phase 1)</span>
+        <span class="pill"><span class="dot" style="background:var(--purple)"></span> Sub-task 1: <code>KB-122</code> (5 bảng Prisma + Repo + IoC)</span>
+        <span class="pill"><span class="dot" style="background:var(--amber)"></span> Sub-task 2: <code>KB-123</code> (Queue + Lambda + 4 bước AI)</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-label">Tìm nhanh:</span>
+        <button class="chip" type="button" data-q="halfvec">halfvec</button>
+        <button class="chip" type="button" data-q="rdsIocModule">rdsIocModule</button>
+        <button class="chip" type="button" data-q="OntologyDraftService">OntologyDraftService</button>
+        <button class="chip" type="button" data-q="@Retry">@Retry</button>
+        <button class="chip" type="button" data-q="kb-ontology">kb-ontology</button>
+        <button class="chip" type="button" data-q="partial">partial index</button>
+      </div>
+    </header>
+
+    <div class="card" style="margin-bottom:26px">
+      <h3 style="margin-bottom:8px">Bản Đồ 1 Phút: Toàn Hệ Thống Chạy Thật Nối Với <code>KB-122</code> &amp; <code>KB-123</code> Ra Sao?</h3>
+      <p style="font-size:14.2px">Nhìn ngang từ trái sang phải để thấy rõ <strong>dòng chảy có sẵn (Hàng trên)</strong> nối xuống <strong>2 việc bạn sắp code (Hàng dưới)</strong>:</p>
+      <div class="svg-wrap" data-title="Bản đồ tổng thể 1 phút: Luồng Upload thật (S3 → Lambda 1 → Lambda 2) nối xuống KB-122 &amp; KB-123">
+        <svg viewBox="0 0 980 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản đồ tổng thể 1 phút">
+          <defs>
+            <marker id="mapArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+            </marker>
+            <marker id="mapGrn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950"/>
+            </marker>
+          </defs>
+
+          <!-- ROW 1: EXISTING DOC-PIPELINE IN kb-100-wt -->
+          <text x="16" y="22" fill="#8b949e" font-size="11.5" font-weight="700">LUỒNG ĐANG CHẠY THẬT (kb-100-wt)</text>
+          <rect x="16" y="32" width="166" height="92" rx="9" fill="#161b22" stroke="#363e4a"/>
+          <text x="99" y="56" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">1. Upload File (S3)</text>
+          <text x="99" y="76" text-anchor="middle" fill="#c9d1d9" font-size="11.5">s3Handler()</text>
+          <text x="99" y="96" text-anchor="middle" fill="#8b949e" font-size="11">đẩy job sang kb-document</text>
+
+          <line x1="182" y1="78" x2="208" y2="78" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#mapArr)"/>
+
+          <rect x="212" y="32" width="224" height="92" rx="9" fill="#131e2b" stroke="#38587a"/>
+          <text x="324" y="56" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="700">2. Lambda 1 (kb-document)</text>
+          <text x="324" y="76" text-anchor="middle" fill="#c9d1d9" font-size="11.5">Bóc PDF/Word → Cắt đoạn</text>
+          <text x="324" y="96" text-anchor="middle" fill="#8b949e" font-size="11">Bắn child chunk → kb-chunk</text>
+
+          <line x1="436" y1="78" x2="462" y2="78" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#mapArr)"/>
+
+          <rect x="466" y="32" width="246" height="92" rx="9" fill="#161b22" stroke="#a371f7"/>
+          <text x="589" y="56" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">3. Lambda 2 (kb-chunk)</text>
+          <text x="589" y="76" text-anchor="middle" fill="#c9d1d9" font-size="11.5">Topic (@Retry) + Dedup</text>
+          <text x="589" y="96" text-anchor="middle" fill="#7ee787" font-size="11">Embed 1536 dims (::halfvec)</text>
+
+          <line x1="712" y1="78" x2="738" y2="78" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#mapArr)"/>
+
+          <rect x="742" y="32" width="222" height="92" rx="9" fill="#15221b" stroke="#2d6a4f"/>
+          <text x="853" y="56" text-anchor="middle" fill="#7ee787" font-size="12" font-weight="700">4. RDS Postgres (Đã có)</text>
+          <text x="853" y="76" text-anchor="middle" fill="#c9d1d9" font-size="11.5">document_chunk</text>
+          <text x="853" y="96" text-anchor="middle" fill="#8b949e" font-size="11">chunk_embedding (halfvec)</text>
+
+          <!-- Vertical connector from Postgres document_chunk down to KB-123 -->
+          <path d="M 853 124 L 853 142 L 456 142 L 456 164" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#mapGrn)"/>
+
+          <!-- ROW 2: UPCOMING ONTOLOGY WORK -->
+          <text x="16" y="156" fill="#56d364" font-size="11.5" font-weight="700">PHẦN BẠN XÂY TIẾP (EPIC KB-121)</text>
+          <rect x="16" y="168" width="276" height="94" rx="9" fill="#131e2b" stroke="#58a6ff" stroke-width="1.6"/>
+          <text x="154" y="192" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="700">KB-122: 5 Bảng Ontology + Repo</text>
+          <text x="154" y="212" text-anchor="middle" fill="#c9d1d9" font-size="11.5">ontology (khóa 1 PUBLISHED/market)</text>
+          <text x="154" y="232" text-anchor="middle" fill="#8b949e" font-size="11">ontology_concept (::halfvec) + 3 bảng</text>
+
+          <rect x="322" y="168" width="320" height="94" rx="9" fill="#15221b" stroke="#3fb950" stroke-width="1.6"/>
+          <text x="482" y="192" text-anchor="middle" fill="#56d364" font-size="12" font-weight="700">KB-123: Queue + Lambda 3 (kb-ontology)</text>
+          <text x="482" y="212" text-anchor="middle" fill="#c9d1d9" font-size="11.5">Đọc 300 child chunk đều theo doc → AI đề xuất</text>
+          <text x="482" y="232" text-anchor="middle" fill="#e3b341" font-size="11">Gom Cosine ≥ 0.88 → Lưu DRAFT + Carry-over</text>
+
+          <line x1="322" y1="215" x2="296" y2="215" stroke="#3fb950" stroke-width="1.8" marker-end="url(#mapGrn)"/>
+          <line x1="642" y1="215" x2="672" y2="215" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#mapArr)"/>
+
+          <rect x="676" y="168" width="288" height="94" rx="9" fill="#161b22" stroke="#d29922"/>
+          <text x="820" y="192" text-anchor="middle" fill="#e3b341" font-size="12" font-weight="700">Ticket sau (KB-121): Duyệt &amp; Search</text>
+          <text x="820" y="212" text-anchor="middle" fill="#c9d1d9" font-size="11.5">API kích queue + Admin bấm Publish</text>
+          <text x="820" y="232" text-anchor="middle" fill="#8b949e" font-size="11">Search mở rộng "free-look" ↔ "cooling-off"</text>
+        </svg>
+      </div>
+      <p style="font-size:13.6px;color:var(--muted);margin:8px 0 0"><strong>Phân ranh giới rõ ràng:</strong> <code>KB-123</code> làm phần <em>Worker tiêu thụ queue</em> (khi có message <code>{ marketCode }</code> vào <code>kb-ontology</code> thì chạy 4 bước sinh bản nháp <code>DRAFT</code>); còn nút bấm Admin / API đẩy tin nhắn vào queue, gán tag <code>concepts</code> lên chunk khi Search và xuất Apache Ossie YAML nằm ở các ticket kế tiếp trong Epic <code>KB-121</code>.</p>
+    </div>
+
+    <div class="empty-state" id="emptySearchState">
+      <p style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">Không tìm thấy phần nào khớp với từ khóa</p>
+      <p style="color:var(--muted);margin-bottom:14px">Thử từ khóa khác như <code>halfvec</code>, <code>@Retry</code>, <code>rdsIocModule</code>, hoặc xóa bộ lọc.</p>
+      <button class="icon-btn" id="clearSearchBtn" type="button">Xóa bộ lọc</button>
+    </div>
+
+    <!-- SECTION 0: 5 CORE MECHANISMS -->
+    <section class="sec" id="sec-0">
+      <div class="sec-head">
+        <h2>0. Nắm 5 Cơ Chế Gốc Trước Khi Đọc Code (Hiểu Trong 3 Phút)</h2>
+        <span class="sec-kicker">Bản chất vận hành</span>
+      </div>
+      <div class="card">
+        <p>Codebase này viết theo kiến trúc chặt chẽ (TypeScript + InversifyJS + Prisma + AWS CDK). Chỉ cần hiểu đúng <strong>5 cơ chế này</strong>, bạn nhìn vào bất kỳ thư mục nào cũng đoán ra ngay nó đang làm gì:</p>
+        <div class="grid-2">
+          <div class="term-card">
+            <div class="term-title">1. IoC Container — "Kho lắp ráp tự động"</div>
+            <div class="term-body">
+              <strong>Ví dụ đời thường:</strong> Thay vì phòng bếp tự đúc tủ lạnh và kéo dây điện, bạn chỉ khai báo <em>"tôi cần 1 tủ lạnh"</em>, kho tổng sẽ bưng vào lắp sẵn.<br>
+              <strong>Trên code:</strong> Class gắn <code>@injectable()</code> và đăng ký vào <code>iocModule</code>. Ở hàm tạo chỉ viết <code>@inject(OntologyRepository)</code>, lúc chạy <code>iocContainer.get(...)</code> tự nối mọi phụ thuộc từ dưới lên.
+            </div>
+          </div>
+          <div class="term-card">
+            <div class="term-title">2. Barrel <code>index.ts</code> &amp; Alias <code>@data</code>, <code>@core</code>, <code>@app</code></div>
+            <div class="term-body">
+              <strong>Ví dụ đời thường:</strong> Muốn vào kho lấy hàng phải đi qua quầy lễ tân, không tự chui cửa sau vào sâu từng kệ.<br>
+              <strong>Trên code:</strong> Export class qua file cổng <code>index.ts</code> của thư mục đó, rồi gọi qua bí danh như <code>@data/rds/repositories</code> thay vì <code>../../../data/rds/...</code> để không bị lỗi vòng lặp (circular import).
+            </div>
+          </div>
+          <div class="term-card">
+            <div class="term-title">3. Prisma + Raw SQL cho <code>halfvec</code></div>
+            <div class="term-body">
+              <strong>Ví dụ đời thường:</strong> Bảng thường Prisma lo hết, nhưng riêng cột vector AI (<code>halfvec</code>) thì Prisma chưa đọc thẳng được nên phải viết 1 câu SQL tay.<br>
+              <strong>Trên code:</strong> Schema đặt <code>Unsupported("halfvec")?</code>; lúc ghi/tìm đổi mảng số thành 1 chuỗi <code>"[0.1,0.2]"</code> và ép kiểu <code>${dense}::halfvec</code> trong <code>$executeRaw</code>.
+            </div>
+          </div>
+          <div class="term-card">
+            <div class="term-title">4. Pattern <code>@Retry</code> re-prompt ép AI sửa JSON</div>
+            <div class="term-body">
+              <strong>Ví dụ đời thường:</strong> AI điền sai mẫu đơn? Thay vì hủy luôn, hệ thống đưa lại tờ đơn sai đó kèm dòng ghi chú <em>"bạn điền thiếu dấu ngoặc ở đây, sửa lại đi"</em>.<br>
+              <strong>Trên code:</strong> Bọc hàm bằng <code>@Retry({ retries: 3, onRetry })</code> + <code>zodResponseFormat(schema, 'output')</code> để khóa chặt JSON đầu ra.
+            </div>
+          </div>
+          <div class="term-card">
+            <div class="term-title">5. Quy ước tách <code>@data/queue</code> vs <code>@infra/sqs-stack</code></div>
+            <div class="term-body">
+              <strong>Ví dụ đời thường:</strong> Tên bến xe đặt chung 1 bảng chuẩn; thợ xây hạ tầng đọc bảng đó để tự động xây bến + gắn sẵn làn cứu hộ.<br>
+              <strong>Trên code:</strong> Khai báo tên <code>KbOntologyQueue.name = 'kb-ontology'</code> ở <code>src/data/queue/queues/</code>; bên <code>src/infra/.../sqs/</code> đặt file 4 dòng để CDK tự quét dựng Queue + gắn sẵn <code>common-dlq</code>.
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:20px">Từ điển ký hiệu hay gặp (cho người lâu rồi mới đọc lại TypeScript / Prisma)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ký hiệu trong code</th>
+                <th>Ý nghĩa bằng tiếng Việt đơn giản &amp; Vì sao repo dùng nó</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@injectable()</code> &amp; <code>@inject(X)</code></td>
+                <td>Nhãn dán lên Class để báo InversifyJS: <em>"Khi tạo class này, hãy tự tìm biến <code>X</code> trong kho IoC rồi truyền vào <code>constructor</code> giùm tôi"</em> (không phải tự gõ <code>new X()</code> ở khắp nơi).</td>
+              </tr>
+              <tr>
+                <td><code>async</code> / <code>await</code> / <code>Promise&lt;string | null&gt;</code></td>
+                <td>Hàm phải chờ đọc DB hoặc gọi AI qua mạng. <code>await</code> là <em>"đợi dòng này xong rồi mới chạy dòng dưới"</em>; <code>Promise&lt;string | null&gt;</code> nghĩa là khi xong việc sẽ trả về chuỗi ID hoặc <code>null</code> (nếu tính năng đang tắt).</td>
+              </tr>
+              <tr>
+                <td><code>private readonly</code> &amp; dấu <code>?</code></td>
+                <td><code>private readonly</code> khóa chặt biến service không cho code bên ngoài sửa nhầm. Dấu <code>?</code> (như <code>description String?</code>) nghĩa là trường đó được phép để trống (<code>null</code> / <code>undefined</code>).</td>
+              </tr>
+              <tr>
+                <td><code>z.object(...)</code> + <code>$transaction</code></td>
+                <td><code>z.object</code> (Zod) là tờ mẫu kiểm tra xem JSON AI trả về có đúng kiểu chữ/mảng không. Còn <code>$transaction</code> là gói bọc an toàn của Database: <strong>hoặc chạy trót lọt hết cả cụm, hoặc lỗi 1 bước là hủy sạch</strong> không để dữ liệu nửa vời.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: DIRECTORY TREE & MAP -->
+    <section class="sec" id="sec-1">
+      <div class="sec-head">
+        <h2>1. Cấu Trúc Thư Mục Thực Tế Của Repo (<code>kb-100-wt/</code>)</h2>
+        <span class="sec-kicker">Kiến trúc 5 tầng</span>
+      </div>
+
+      <div class="card">
+        <div class="box eli5">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg> Chiều phụ thuộc chuẩn (không bao giờ được chạy ngược!):</div>
+          <strong><code>src/app/</code></strong> (Nghiệp vụ &amp; Lambda) &amp; <strong><code>src/infra/</code></strong> (CDK tạo AWS) → chỉ được gọi xuống <strong><code>src/core/</code></strong>, <strong><code>src/data/</code></strong>, <strong><code>src/external/</code></strong>.<br/>
+          Tất cả tên bảng, tên queue, đường dẫn S3 khai báo 1 chỗ ở <code>prisma/</code> &amp; <code>src/data/</code> để cả App lẫn Infra dùng chung 100% không lệch tên.
+        </div>
+
+        <div class="svg-wrap" data-title="Sơ đồ 5 tầng thư mục &amp; luồng import hợp lệ trong kb-100-wt">
+          <svg viewBox="0 0 1000 225" xmlns="http://www.w3.org/2000/svg" font-family='"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif'>
+            <defs>
+              <marker id="arSky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#58a6ff"/></marker>
+              <marker id="arGrn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#3fb950"/></marker>
+            </defs>
+
+            <!-- Top Layer: App & Infra -->
+            <rect x="14" y="14" width="466" height="84" rx="10" fill="#131e2b" stroke="#38587a"/>
+            <text x="247" y="38" text-anchor="middle" fill="#79c0ff" font-size="12.5" font-weight="700">src/app/ — Nơi chạy API &amp; Từng Lambda Worker (@app)</text>
+            <text x="247" y="59" text-anchor="middle" fill="#c9d1d9" font-size="11.5">api/v1/ | doc-pipeline/ | ai-studio-task/ | ontology-builder/ [KB-123]</text>
+            <text x="247" y="79" text-anchor="middle" fill="#9da7b3" font-size="11">Mỗi Lambda có: index.handler.ts, ioc.container.ts, ioc.module.ts, services/</text>
+
+            <rect x="520" y="14" width="466" height="84" rx="10" fill="#1d1a14" stroke="#7d5e22"/>
+            <text x="753" y="38" text-anchor="middle" fill="#e3b341" font-size="12.5" font-weight="700">src/infra/ — Code AWS CDK dựng hạ tầng AWS (@infra)</text>
+            <text x="753" y="59" text-anchor="middle" fill="#c9d1d9" font-size="11.5">backend-stack/sqs-stack/sqs/*.queue.ts [KB-123] | doc-pipeline-stack/</text>
+            <text x="753" y="79" text-anchor="middle" fill="#9da7b3" font-size="11">Lưu ý: CDK lấy file đã compile ở thư mục build/app/.../index.handler.js</text>
+
+            <!-- Bottom Layer: Core, Data, External + Prisma -->
+            <rect x="14" y="132" width="230" height="82" rx="10" fill="#161b22" stroke="#363e4a"/>
+            <text x="129" y="156" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">src/core/ (@core)</text>
+            <text x="129" y="176" text-anchor="middle" fill="#c9d1d9" font-size="11">constants/ontology.const.ts [122]</text>
+            <text x="129" y="195" text-anchor="middle" fill="#c9d1d9" font-size="11">@Retry | KbDocPipelineConfig [123]</text>
+
+            <rect x="264" y="132" width="248" height="82" rx="10" fill="#15221b" stroke="#2d6a4f"/>
+            <text x="388" y="156" text-anchor="middle" fill="#7ee787" font-size="12" font-weight="700">src/data/rds/ &amp; queue/ (@data)</text>
+            <text x="388" y="176" text-anchor="middle" fill="#c9d1d9" font-size="11">rds/repositories/ + ioc-module [122]</text>
+            <text x="388" y="195" text-anchor="middle" fill="#ff7b72" font-size="11">(Cẩn thận nhầm db/ là DynamoDB!)</text>
+
+            <rect x="532" y="132" width="218" height="82" rx="10" fill="#161b22" stroke="#363e4a"/>
+            <text x="641" y="156" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">src/external/ (@external)</text>
+            <text x="641" y="176" text-anchor="middle" fill="#c9d1d9" font-size="11">LitellmService (LLM + Embed)</text>
+            <text x="641" y="195" text-anchor="middle" fill="#c9d1d9" font-size="11">PrismaService | ensureDbInitialized</text>
+
+            <rect x="770" y="132" width="216" height="82" rx="10" fill="#161b22" stroke="#444c56"/>
+            <text x="878" y="156" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">prisma/ &amp; tests/</text>
+            <text x="878" y="176" text-anchor="middle" fill="#c9d1d9" font-size="11">schema.prisma + migrations/ [122]</text>
+            <text x="878" y="195" text-anchor="middle" fill="#9da7b3" font-size="11">Unit + disposable pgvector test</text>
+
+            <line x1="129" y1="98" x2="129" y2="129" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#arSky)"/>
+            <line x1="360" y1="98" x2="360" y2="129" stroke="#3fb950" stroke-width="1.8" marker-end="url(#arGrn)"/>
+            <line x1="440" y1="98" x2="590" y2="129" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#arSky)"/>
+            <line x1="620" y1="98" x2="430" y2="129" stroke="#3fb950" stroke-width="1.8" marker-end="url(#arGrn)"/>
+          </svg>
+        </div>
+
+        <h4>Bảng tra nhanh: Khi bạn cần làm việc X → mở đúng các file này theo thứ tự</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhiệm vụ cần làm</th>
+                <th>Mở &amp; sửa các file theo đúng thứ tự 1 → 2 → 3 → 4</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Thêm bảng Postgres mới (<code>KB-122</code>)</strong></td>
+                <td>1. <code>src/core/constants/ontology.const.ts</code> → 2. <code>prisma/schema.prisma</code> + <code>migration.sql</code> → 3. <code>src/data/rds/repositories/ontology.repository.ts</code> + <code>index.ts</code> → 4. <code>src/data/rds/ioc-module.ts</code></td>
+              </tr>
+              <tr>
+                <td><strong>Tạo Queue SQS + Config AI (<code>KB-123</code>)</strong></td>
+                <td>1. <code>src/data/queue/queues/kb-ontology.queue.ts</code> → 2. <code>src/infra/backend-stack/sqs-stack/sqs/kb-ontology.queue.ts</code> → 3. <code>src/core/module/services/kb/kb-doc-pipeline-config.service.ts</code></td>
+              </tr>
+              <tr>
+                <td><strong>Viết Lambda Worker mới (<code>KB-123</code>)</strong></td>
+                <td>1. <code>services/ontology-draft.service.ts</code> → 2. <code>processors/sqs-ontology.processor.ts</code> → 3. <code>ioc.module.ts</code> &amp; <code>ioc.container.ts</code> → 4. <code>index.handler.ts</code> + <code>src/infra/.../*.stack.ts</code></td>
+              </tr>
+              <tr>
+                <td><strong>Debug lỗi AI trả sai JSON / lỗi DB</strong></td>
+                <td>1. <code>services/ontology-draft.service.ts</code> (xem <code>@Retry</code> &amp; Zod) → 2. <code>kb-doc-pipeline-config.service.ts</code> (xem secret) → 3. AWS CloudWatch log / <code>common-dlq</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Cây thư mục rút gọn (chỉ giữ những chỗ bạn cần nắm cho <code>KB-122</code> &amp; <code>KB-123</code>)</h4>
+        <pre>kb-100-wt/
+├── prisma/
+│   ├── schema.prisma                                   # Định nghĩa bảng Postgres [KB-122]
+│   └── migrations/&lt;ts&gt;_add_ontology/migration.sql      # SQL tạo bảng + partial unique index
+│
+├── src/core/                                           # (@core) Đồ dùng chung toàn hệ thống
+│   ├── constants/
+│   │   ├── doc-pipeline.const.ts                       # Mẫu đặt tên enum/const
+│   │   └── ontology.const.ts                           # [MỚI KB-122] Enum trạng thái Ontology
+│   ├── decorators/retry.decorator.ts                   # Decorator @Retry re-prompt JSON cho AI
+│   └── module/
+│       ├── ioc.module.ts                               # Bind core services
+│       └── services/kb/kb-doc-pipeline-config.service.ts  # [SỬA KB-123] Đọc secret doc-pipeline
+│
+├── src/data/                                           # (@data) Lớp chứa tên DB, Queue, S3
+│   ├── db/                                             # [!] ĐÂY LÀ DYNAMODB CŨ (KHÔNG ĐỤNG!)
+│   ├── rds/                                            # [KB-122] POSTGRES CHÍNH NẰM Ở ĐÂY
+│   │   ├── repositories/
+│   │   │   ├── index.ts                                # Barrel export tất cả Postgres Repository
+│   │   │   ├── chunk-embedding.repository.ts           # Mẫu ghi halfvec qua raw SQL ($executeRaw)
+│   │   │   └── ontology.repository.ts                  # [MỚI KB-122]
+│   │   └── ioc-module.ts                               # rdsIocModule bind Postgres Repository
+│   └── queue/queues/
+│       ├── kb-chunk.queue.ts                           # Mẫu khai báo class SqsQueue
+│       └── kb-ontology.queue.ts                        # [MỚI KB-123] static readonly name = 'kb-ontology'
+│
+├── src/external/                                       # (@external) Gọi dịch vụ ngoài &amp; kết nối DB
+│   ├── aws/rds/prisma.service.ts &amp; ensure-db-initialized.ts
+│   ├── fwd/...                                         # LitellmService (chat + createEmbeddings)
+│   └── ioc-module.ts                                   # externalIocModule
+│
+├── src/app/                                            # (@app) Các ứng dụng &amp; Lambda chạy thật
+│   ├── api/v1/                                         # REST API (Express + TSOA)
+│   ├── doc-pipeline/                                   # Lambda xử lý tài liệu (mẫu copy sang KB-123)
+│   │   ├── index.handler.ts                            # sqsHandler + ensureDbInitialized + getNamed
+│   │   ├── ioc.container.ts                            # Nạp 5 IoC module (pass cold-start test)
+│   │   ├── ioc.module.ts                               # Bind services của từng app
+│   │   └── services/
+│   │       ├── topic-generation.service.ts             # Mẫu @Retry + parseChatCompletion + Zod
+│   │       └── kb-chunk-embedding.service.ts           # Mẫu isParentChunk + createEmbeddings
+│   ├── ontology-builder/                               # [MỚI KB-123] Lambda 4 bước tạo nháp Ontology
+│   └── (alerts, notifications, guru, product-data...)  # Bỏ qua khi mới làm quen
+│
+└── src/infra/backend-stack/                            # (@infra) Code AWS CDK dựng hạ tầng AWS
+    ├── sqs-stack/index.ts                              # Tự quét **/*.queue.ts → tạo Queue + common-dlq
+    ├── sqs-stack/sqs/kb-ontology.queue.ts              # [MỚI KB-123] 8 dòng QueueProps
+    └── doc-pipeline-stack/doc-pipeline.stack.ts        # Mẫu tạo NodejsFunction + SqsEventSource + Secrets</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 2: IOC & RUNTIME BOOTSTRAP -->
+    <section class="sec" id="sec-2">
+      <div class="sec-head">
+        <h2>2. Cơ Chế Hoạt Động: Từ Lúc Tin Nhắn Vào SQS Đến Lúc Hàm Xử Lý Chạy</h2>
+        <span class="sec-kicker">Luồng khởi động &amp; IoC</span>
+      </div>
+
+      <div class="card">
+        <p>Trước khi xem code khởi động Lambda, hãy hình dung <strong>bức tranh 3 Lambda phối hợp với nhau</strong> trong hệ thống (2 Lambda của <code>doc-pipeline</code> đã chạy thật trong <code>kb-100-wt</code>, và Lambda thứ 3 là phần bạn xây ở <code>KB-123</code> dùng chung 1 khuôn mẫu):</p>
+
+        <div class="svg-wrap" data-title="Bối cảnh 3 Lambda SQS trong repo: doc-pipeline (có sẵn) vs ontology-builder (KB-123 mới)">
+          <svg viewBox="0 0 960 178" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3 Lambda SQS trong KB Studio">
+            <defs>
+              <marker id="lam3Arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+              </marker>
+            </defs>
+            <rect x="14" y="16" width="288" height="146" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+            <text x="30" y="40" fill="#79c0ff" font-size="12.5" font-weight="700">Lambda 1: kb-document (Có sẵn)</text>
+            <text x="30" y="62" fill="#c9d1d9" font-size="11.5">File: SqsKbDocumentEventProcessor</text>
+            <text x="30" y="84" fill="#8b949e" font-size="11.5">• Bóc PDF/Word → Cắt Parent + Child</text>
+            <text x="30" y="104" fill="#8b949e" font-size="11.5">• Lưu các đoạn vào bảng document_chunk</text>
+            <text x="30" y="124" fill="#56d364" font-size="11.5">• Bắn từng child chunk → queue kb-chunk</text>
+
+            <line x1="302" y1="89" x2="332" y2="89" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#lam3Arr)"/>
+
+            <rect x="336" y="16" width="292" height="146" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+            <text x="352" y="40" fill="#d2a8ff" font-size="12.5" font-weight="700">Lambda 2: kb-chunk (Có sẵn)</text>
+            <text x="352" y="62" fill="#c9d1d9" font-size="11.5">File: SqsKbChunkEventProcessor</text>
+            <text x="352" y="84" fill="#8b949e" font-size="11.5">• TopicGenerationService (@Retry JSON)</text>
+            <text x="352" y="104" fill="#8b949e" font-size="11.5">• ChunkDedupService (lọc trùng)</text>
+            <text x="352" y="124" fill="#7ee787" font-size="11.5">• Embed + lưu ::halfvec vào Postgres</text>
+
+            <rect x="654" y="16" width="292" height="146" rx="10" fill="#15221b" stroke="#3fb950" stroke-width="1.8" stroke-dasharray="6 3"/>
+            <text x="670" y="40" fill="#56d364" font-size="12.5" font-weight="700">Lambda 3: kb-ontology (Mới KB-123)</text>
+            <text x="670" y="62" fill="#c9d1d9" font-size="11.5">Thư mục mới: src/app/ontology-builder/</text>
+            <text x="670" y="84" fill="#8b949e" font-size="11.5">• Copy y nguyên khung 5 kho IoC từ Lambda 2</text>
+            <text x="670" y="104" fill="#8b949e" font-size="11.5">• Rút 300 child chunk đều theo document</text>
+            <text x="670" y="124" fill="#e3b341" font-size="11.5">• Đề xuất + Cosine 0.88 → lưu DRAFT</text>
+          </svg>
+        </div>
+
+        <p>Bên trong mỗi Lambda đều ghép đúng 3 mảnh LEGO (<code>ioc.module.ts</code> → <code>ioc.container.ts</code> → <code>index.handler.ts</code>). Nhìn từ trái sang phải theo thứ tự Lambda thức dậy:</p>
+
+        <div class="svg-wrap" data-title="Cơ chế khởi động 1 Lambda SQS &amp; 3 file IoC khớp nhau từ lúc thức dậy đến lúc chạy hàm">
+          <svg viewBox="0 0 1000 184" xmlns="http://www.w3.org/2000/svg" font-family='"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif'>
+            <defs><marker id="iocArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#58a6ff"/></marker></defs>
+            <rect x="8" y="16" width="166" height="148" rx="9" fill="#161b22" stroke="#38587a"/>
+            <text x="91" y="40" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="700">1. SQS đánh thức</text>
+            <text x="91" y="60" text-anchor="middle" fill="#8b949e" font-size="11">index.handler.ts</text>
+            <text x="91" y="84" text-anchor="middle" fill="#c9d1d9" font-size="11.5">AWS gọi sqsHandler</text>
+            <text x="91" y="106" text-anchor="middle" fill="#e3b341" font-size="11">import 'reflect-metadata'</text>
+            <text x="91" y="130" text-anchor="middle" fill="#9da7b3" font-size="11">(Giữ chữ ký @inject)</text>
+
+            <rect x="196" y="16" width="218" height="148" rx="9" fill="#161b22" stroke="#2d6a4f"/>
+            <text x="305" y="40" text-anchor="middle" fill="#7ee787" font-size="12" font-weight="700">2. Nạp 5 kho IoC</text>
+            <text x="305" y="60" text-anchor="middle" fill="#8b949e" font-size="11">ioc.container.ts + ioc.module.ts</text>
+            <text x="305" y="84" text-anchor="middle" fill="#c9d1d9" font-size="11">iocContainer.load(iocModule,</text>
+            <text x="305" y="104" text-anchor="middle" fill="#c9d1d9" font-size="11">db, rds, external, core)</text>
+            <text x="305" y="130" text-anchor="middle" fill="#7ee787" font-size="11">Thiếu 1 bind → Nổ lỗi ngay!</text>
+
+            <rect x="436" y="16" width="176" height="148" rx="9" fill="#161b22" stroke="#363e4a"/>
+            <text x="524" y="40" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">3. Mở DB an toàn</text>
+            <text x="524" y="60" text-anchor="middle" fill="#8b949e" font-size="11">@external/aws/rds</text>
+            <text x="524" y="86" text-anchor="middle" fill="#c9d1d9" font-size="11.5">ensureDbInitialized()</text>
+            <text x="524" y="108" text-anchor="middle" fill="#c9d1d9" font-size="11">Đọc URL RDS từ Secrets</text>
+            <text x="524" y="130" text-anchor="middle" fill="#9da7b3" font-size="11">trước khi chạy Prisma</text>
+
+            <rect x="634" y="16" width="184" height="148" rx="9" fill="#131e2b" stroke="#38587a"/>
+            <text x="726" y="40" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="700">4. Bốc đúng Worker</text>
+            <text x="726" y="60" text-anchor="middle" fill="#8b949e" font-size="11">whenTargetNamed(queue)</text>
+            <text x="726" y="86" text-anchor="middle" fill="#c9d1d9" font-size="11">Tách tên queue từ ARN</text>
+            <text x="726" y="108" text-anchor="middle" fill="#79c0ff" font-size="11">iocContainer.getNamed(</text>
+            <text x="726" y="128" text-anchor="middle" fill="#79c0ff" font-size="11">Processor, queueName)</text>
+
+            <rect x="840" y="16" width="152" height="148" rx="9" fill="#161b22" stroke="#7d5e22"/>
+            <text x="916" y="40" text-anchor="middle" fill="#e3b341" font-size="12" font-weight="700">5. Chạy nghiệp vụ</text>
+            <text x="916" y="60" text-anchor="middle" fill="#8b949e" font-size="11">Processor → Service</text>
+            <text x="916" y="86" text-anchor="middle" fill="#c9d1d9" font-size="11.5">processor.process()</text>
+            <text x="916" y="108" text-anchor="middle" fill="#c9d1d9" font-size="11">Gọi DraftService</text>
+            <text x="916" y="130" text-anchor="middle" fill="#56d364" font-size="11">Ghi DB / Lỗi đẩy DLQ</text>
+
+            <line x1="174" y1="90" x2="193" y2="90" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#iocArr)"/>
+            <line x1="414" y1="90" x2="433" y2="90" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#iocArr)"/>
+            <line x1="612" y1="90" x2="631" y2="90" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#iocArr)"/>
+            <line x1="818" y1="90" x2="837" y2="90" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#iocArr)"/>
+          </svg>
+        </div>
+
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-badge">1</div>
+            <div>
+              <div class="t-title">Tại sao phải import <code>reflect-metadata</code> ở dòng đầu &amp; tại sao hay lỗi Cold-start?</div>
+              <div class="t-simple">TypeScript bình thường sẽ xóa mất kiểu dữ liệu lúc biên dịch sang JavaScript. Nhờ thư viện <code>reflect-metadata</code> giữ lại chữ ký kiểu của <code>@inject(PrismaService)</code>, bộ IoC mới biết phải đưa đúng biến gì vào hàm tạo (<code>constructor</code>). Nếu bạn tạo Repository mới mà quên thêm vào <code>rdsIocModule</code>, hoặc sửa file <code>index.ts</code> gây vòng lặp A gọi B → B gọi lại A, ngay lần Lambda mới tỉnh dậy (cold-start) sẽ nổ lỗi ngay lập tức.</div>
+            </div>
+          </div>
+          <div class="t-item">
+            <div class="t-badge">2</div>
+            <div>
+              <div class="t-title">Cách Named Binding kết nối tên Queue thật với Processor</div>
+              <div class="t-simple">Một Lambda có thể lắng nghe nhiều queue SQS khác nhau. Khi tin nhắn tới, <code>extractQueueNameFromEventSourceArn</code> tách ra tên queue (đã gắn prefix môi trường như <code>dev-henry-fwd-kb-studio-kb-ontology</code>), rồi hỏi <code>iocContainer.getNamed(SqsQueueEventProcessor, queueName)</code> để bốc đúng class xử lý queue đó.</div>
+            </div>
+          </div>
+          <div class="t-item">
+            <div class="t-badge">3</div>
+            <div>
+              <div class="t-title">Mắt xích cầu nối bị ẩn nếu chỉ nhìn thư mục: <code>ioc.module.ts</code> &amp; <code>SqsOntologyProcessor</code></div>
+              <div class="t-simple">Nhiều bạn đọc <code>index.handler.ts</code> thấy gọi <code>processor.process(record)</code> nhưng không biết làm sao nó nhảy sang được <code>OntologyDraftService</code>. Câu trả lời nằm ở đúng 2 file cầu nối ngắn dưới đây:</div>
+              <pre>// A. src/app/ontology-builder/ioc.module.ts (Dùng helper createIocContainerModule &amp; formatInfraResourceName của repo)
+export const iocModule = createIocContainerModule((bind) =&gt; {
+  bind(OntologyDraftService).toSelf()
+  bind(SqsQueueEventProcessor)
+    .to(SqsOntologyProcessor)
+    .whenTargetNamed(formatInfraResourceName(KbOntologyQueue.name)) // Khớp tên queue thật có prefix môi trường!
+})
+
+// B. src/app/ontology-builder/processors/sqs-ontology.processor.ts (Đọc message → Gọi Service)
+@injectable()
+export class SqsOntologyProcessor implements SqsQueueEventProcessor {
+  constructor(
+    @inject(OntologyDraftService) private readonly draftService: OntologyDraftService
+  ) {}
+
+  async process(record: SQSRecord): Promise&lt;void&gt; {
+    const { marketCode } = JSON.parse(record.body) as { marketCode: string }
+    await this.draftService.buildDraftForMarket(marketCode) // Nhảy vào luồng 4 bước!
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CODE SIMULATION KB-122 -->
+    <section class="sec" id="sec-3">
+      <div class="sec-head">
+        <h2>3. Luồng &amp; Code Mô Phỏng Cho <code>KB-122</code> (Database, Schema, Repo &amp; IoC)</h2>
+        <span class="sec-kicker">Sub-task 1 của KB-121</span>
+      </div>
+
+      <div class="card">
+        <div class="box eli5">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg> Mục tiêu của <code>KB-122</code>:</div>
+          Tạo nền móng Database cho <strong>Từ điển thuật ngữ theo từng Market</strong> (1 Market có nhiều phiên bản Ontology <code>DRAFT</code>/<code>PUBLISHED</code>/<code>ARCHIVED</code>, nhưng <strong>tại một thời điểm chỉ có tối đa 1 bản <code>PUBLISHED</code></strong>). Thiết kế bám sát đủ <strong>6 mảnh mô hình dữ liệu NVIDIA Auto Ontology</strong> yêu cầu ở Epic <code>KB-121</code>: <strong>1. Concept</strong> (<code>OntologyConcept</code> kèm <code>halfvec</code> &amp; cây cha-con), <strong>2. Mapping</strong> (<code>OntologyMapping</code>), <strong>3. Relationship</strong> (<code>OntologyRelation</code>), <strong>4. Metric</strong> (<code>OntologyMetric</code>), <strong>5. Lineage</strong> (trường <code>evidence</code> JSONB truy vết nguồn sinh ra khái niệm), và <strong>6. Certification</strong> (<code>certificationStatus</code>, <code>certifiedBy</code>, <code>certifiedAt</code>). Riêng <code>Mapping</code> và <code>Metric</code> giữ bảng sẵn nhưng <strong>để trống cho document ở Phase 1</strong> (chuẩn bị cho Phase 2 text-to-SQL).
+        </div>
+
+        <div class="svg-wrap" data-title="Quan hệ 5 bảng Ontology &amp; Ràng buộc Partial Unique Index theo Market.code">
+          <svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" font-family='"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif'>
+            <defs><marker id="dbArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#58a6ff"/></marker></defs>
+            <rect x="8" y="64" width="160" height="90" rx="10" fill="#161b22" stroke="#363e4a"/>
+            <text x="88" y="88" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">market (đã có)</text>
+            <text x="88" y="110" text-anchor="middle" fill="#79c0ff" font-size="11">PK: code (TEXT)</text>
+            <text x="88" y="130" text-anchor="middle" fill="#9da7b3" font-size="11">vd: 'VN', 'TH', 'ID'</text>
+
+            <rect x="200" y="34" width="242" height="150" rx="10" fill="#131e2b" stroke="#38587a"/>
+            <text x="321" y="58" text-anchor="middle" fill="#79c0ff" font-size="12.5" font-weight="700">1. ontology</text>
+            <text x="321" y="80" text-anchor="middle" fill="#c9d1d9" font-size="11">market_code → market.code</text>
+            <text x="321" y="100" text-anchor="middle" fill="#c9d1d9" font-size="11">version, status:</text>
+            <text x="321" y="118" text-anchor="middle" fill="#c9d1d9" font-size="11">DRAFT | PUBLISHED | ARCHIVED</text>
+            <text x="321" y="138" text-anchor="middle" fill="#c9d1d9" font-size="11">certification_status + by/at</text>
+            <text x="321" y="164" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="700">[!] Unique: 1 PUBLISHED / market</text>
+
+            <rect x="478" y="12" width="254" height="94" rx="10" fill="#15221b" stroke="#2d6a4f"/>
+            <text x="605" y="34" text-anchor="middle" fill="#7ee787" font-size="12" font-weight="700">2. ontology_concept</text>
+            <text x="605" y="54" text-anchor="middle" fill="#c9d1d9" font-size="11">label, synonyms[], description, evidence</text>
+            <text x="605" y="73" text-anchor="middle" fill="#7ee787" font-size="11">embedding: halfvec | embedding_model</text>
+            <text x="605" y="92" text-anchor="middle" fill="#9da7b3" font-size="11">parent_id (tự trỏ SetNull) + certification</text>
+
+            <rect x="478" y="118" width="254" height="90" rx="10" fill="#161b22" stroke="#363e4a"/>
+            <text x="605" y="140" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">3. ontology_relation</text>
+            <text x="605" y="160" text-anchor="middle" fill="#c9d1d9" font-size="11">from_concept_id, to_concept_id</text>
+            <text x="605" y="179" text-anchor="middle" fill="#c9d1d9" font-size="11">type: BROADER | RELATED | REQUIRES | JOIN</text>
+            <text x="605" y="197" text-anchor="middle" fill="#9da7b3" font-size="11">join_spec (Json?) + certification</text>
+
+            <rect x="768" y="12" width="224" height="94" rx="10" fill="#161b22" stroke="#444c56" stroke-dasharray="4 3"/>
+            <text x="880" y="35" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">4. ontology_mapping</text>
+            <text x="880" y="56" text-anchor="middle" fill="#c9d1d9" font-size="11">source_type: DOCUMENT_CHUNK</text>
+            <text x="880" y="74" text-anchor="middle" fill="#c9d1d9" font-size="11">| TABLE | COLUMN</text>
+            <text x="880" y="93" text-anchor="middle" fill="#9da7b3" font-size="11">(Phase 1 để trống cho doc)</text>
+
+            <rect x="768" y="118" width="224" height="90" rx="10" fill="#161b22" stroke="#444c56" stroke-dasharray="4 3"/>
+            <text x="880" y="141" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="700">5. ontology_metric</text>
+            <text x="880" y="162" text-anchor="middle" fill="#c9d1d9" font-size="11">Metric nghiệp vụ + certification</text>
+            <text x="880" y="185" text-anchor="middle" fill="#9da7b3" font-size="11">(Phase 1 để trống cho doc)</text>
+
+            <line x1="168" y1="109" x2="201" y2="109" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#dbArr)"/>
+            <line x1="438" y1="78" x2="475" y2="60" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#dbArr)"/>
+            <line x1="438" y1="138" x2="475" y2="156" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#dbArr)"/>
+            <line x1="732" y1="59" x2="765" y2="59" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#dbArr)"/>
+            <line x1="732" y1="163" x2="765" y2="163" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#dbArr)"/>
+          </svg>
+        </div>
+
+        <p style="font-size:14px;color:var(--muted)"><em>Ghi chú: Đoạn code dưới đây là <strong>code mô phỏng</strong> viết bám sát 100% quy chuẩn đặt tên, Prisma kiểu <code>halfvec</code>, <code>PrismaService</code> và <code>rdsIocModule</code> đã kiểm chứng trên <code>kb-100-wt</code>.</em></p>
+
+        <h4>Ví dụ dữ liệu thật trong bảng <code>ontology</code>: Tại sao chỉ được tối đa 1 bản <code>PUBLISHED</code> / Market?</h4>
+        <p>Giả sử thị trường Việt Nam (<code>VN</code>) chạy Ontology 4 lần. Nếu bạn đặt khóa <code>UNIQUE(market_code, status)</code> bình thường thì không lưu được nhiều bản lịch sử <code>ARCHIVED</code>. Ngược lại, <strong>Partial Unique Index</strong> chỉ khóa khi <code>status = 'PUBLISHED'</code> nên vừa giữ được lịch sử cũ, vừa chặn tuyệt đối 2 bản <code>PUBLISHED</code> chạy song song:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>id</th>
+                <th>market_code</th>
+                <th>version</th>
+                <th>status</th>
+                <th>Postgres cho phép?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ont-vn-1</code></td>
+                <td><code>VN</code></td>
+                <td>1</td>
+                <td><span class="tag t-amber">ARCHIVED</span></td>
+                <td><strong>Cho phép</strong> (có thể có v1, v2, v0... đã lưu trữ)</td>
+              </tr>
+              <tr>
+                <td><code>ont-vn-2</code></td>
+                <td><code>VN</code></td>
+                <td>2</td>
+                <td><span class="tag t-green">PUBLISHED</span></td>
+                <td><strong>Cho phép</strong> (1 bản chính thức đang phục vụ cho <code>VN</code>)</td>
+              </tr>
+              <tr>
+                <td><code>ont-vn-3</code></td>
+                <td><code>VN</code></td>
+                <td>3</td>
+                <td><span class="tag t-sky">DRAFT</span></td>
+                <td><strong>Cho phép</strong> (Lambda <code>KB-123</code> sinh nháp mới không đụng bản đang chạy)</td>
+              </tr>
+              <tr>
+                <td><code>ont-vn-4</code></td>
+                <td><code>VN</code></td>
+                <td>4</td>
+                <td><span class="tag t-rose">PUBLISHED (thứ 2)</span></td>
+                <td><strong>BỊ DB CHẶN LỖI!</strong> Vì <code>VN</code> đang có <code>ont-vn-2</code> giữ trạng thái <code>PUBLISHED</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Bước 1 — Khai báo Enum dùng chung (<code>src/core/constants/ontology.const.ts</code>)</h4>
+        <p>Thay vì gõ tay chuỗi <code>'DRAFT'</code> hay <code>'CERTIFIED'</code> dễ sai chính tả ở nhiều file, toàn bộ dự án nhập chung từ 4 bộ Enum này:</p>
+        <pre>export enum OntologyStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  ARCHIVED = 'ARCHIVED',
+}
+
+export enum OntologyCertificationStatus {
+  PROPOSED = 'PROPOSED',
+  CERTIFIED = 'CERTIFIED',
+  REJECTED = 'REJECTED',
+}
+
+export enum OntologyRelationType {
+  BROADER = 'BROADER',
+  RELATED = 'RELATED',
+  REQUIRES = 'REQUIRES',
+  JOIN = 'JOIN',
+}
+
+export enum OntologyMappingSourceType {
+  DOCUMENT_CHUNK = 'DOCUMENT_CHUNK',
+  TABLE = 'TABLE',
+  COLUMN = 'COLUMN',
+}</pre>
+        <div class="code-guide">
+          <div class="code-guide-title">Vì sao phải tách riêng file Enum này?</div>
+          <ol>
+            <li>Nếu gõ chuỗi trần <code>'PUBLISHED'</code> hay <code>'CERTIFIED'</code> rải rác ở 10 file, chỉ cần 1 người gõ nhầm <code>'Published'</code> là lọc DB ra kết quả rỗng. Dùng <code>OntologyStatus.PUBLISHED</code> giúp TypeScript báo lỗi gạch đỏ ngay lúc gõ code.</li>
+            <li>Đúng quy tắc trong <code>AGENTS.md</code>: mọi trạng thái/loại cố định bắt buộc đưa vào shared enum ở <code>src/core/constants/</code> để DB, Backend và Test dùng chung một bộ tên.</li>
+          </ol>
+        </div>
+
+        <h4>Bước 2A — Khai báo 5 bảng trong <code>prisma/schema.prisma</code></h4>
+        <p>Lưu ý 2 quy chuẩn bắt buộc của repo: nối sang bảng <code>Market</code> qua khóa tự nhiên <code>market.code</code> (không dùng UUID), và cột vector dùng <code>Unsupported("halfvec")?</code> để tiết kiệm 50% RAM Postgres:</p>
+        <pre>// 4 Enum trong Prisma (khớp 1-1 với CREATE TYPE "ontology_..." trong SQL):
+enum OntologyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  @@map("ontology_status")
+}
+
+enum OntologyCertificationStatus {
+  PROPOSED
+  CERTIFIED
+  REJECTED
+  @@map("ontology_certification_status")
+}
+
+enum OntologyRelationType {
+  BROADER
+  RELATED
+  REQUIRES
+  JOIN
+  @@map("ontology_relation_type")
+}
+
+enum OntologyMappingSourceType {
+  DOCUMENT_CHUNK
+  TABLE
+  COLUMN
+  @@map("ontology_mapping_source_type")
+}
+
+// Theo chuẩn PascalCase ↔ @map snake_case + @db.Timestamptz:
+model Ontology {
+  id                  String                      @id @map("id")
+  marketCode          String                      @map("market_code")
+  version             Int                         @map("version")
+  status              OntologyStatus              @default(DRAFT) @map("status")
+  certificationStatus OntologyCertificationStatus @default(PROPOSED) @map("certification_status")
+  certifiedBy         String?                     @map("certified_by")
+  certifiedAt         DateTime?                   @map("certified_at") @db.Timestamptz
+  createdAt           DateTime                    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime                    @updatedAt @map("updated_at") @db.Timestamptz
+
+  market    Market              @relation(fields: [marketCode], references: [code], onDelete: Restrict)
+  concepts  OntologyConcept[]
+  relations OntologyRelation[]
+  mappings  OntologyMapping[]
+  metrics   OntologyMetric[]
+
+  @@index([marketCode, status])
+  @@map("ontology")
+}
+
+model OntologyConcept {
+  id                  String                      @id @map("id")
+  ontologyId          String                      @map("ontology_id")
+  label               String                      @map("label")
+  synonyms            String[]                    @default([]) @map("synonyms")
+  description         String?                     @map("description")
+  parentId            String?                     @map("parent_id")
+  evidence            Json?                       @map("evidence") @db.JsonB
+  embedding           Unsupported("halfvec")?     // Ghi bằng $executeRaw ...::halfvec
+  embeddingModel      String?                     @map("embedding_model")
+  certificationStatus OntologyCertificationStatus @default(PROPOSED) @map("certification_status")
+  certifiedBy         String?                     @map("certified_by")
+  certifiedAt         DateTime?                   @map("certified_at") @db.Timestamptz
+
+  ontology      Ontology           @relation(fields: [ontologyId], references: [id], onDelete: Cascade)
+  parent        OntologyConcept?   @relation("OntologyConceptHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children      OntologyConcept[]  @relation("OntologyConceptHierarchy")
+  fromRelations OntologyRelation[] @relation("FromConcept")
+  toRelations   OntologyRelation[] @relation("ToConcept")
+  mappings      OntologyMapping[]
+
+  @@index([ontologyId])
+  @@map("ontology_concept")
+}
+
+model OntologyRelation {
+  id                  String                      @id @map("id")
+  ontologyId          String                      @map("ontology_id")
+  fromConceptId       String                      @map("from_concept_id")
+  toConceptId         String                      @map("to_concept_id")
+  relationType        OntologyRelationType        @map("relation_type") // BROADER | RELATED | REQUIRES | JOIN
+  joinSpec            Json?                       @map("join_spec") @db.JsonB
+  certificationStatus OntologyCertificationStatus @default(PROPOSED) @map("certification_status")
+  certifiedBy         String?                     @map("certified_by")
+  certifiedAt         DateTime?                   @map("certified_at") @db.Timestamptz
+
+  ontology    Ontology        @relation(fields: [ontologyId], references: [id], onDelete: Cascade)
+  fromConcept OntologyConcept @relation("FromConcept", fields: [fromConceptId], references: [id], onDelete: Cascade)
+  toConcept   OntologyConcept @relation("ToConcept", fields: [toConceptId], references: [id], onDelete: Cascade)
+
+  @@index([ontologyId])
+  @@map("ontology_relation")
+}
+
+model OntologyMapping {
+  id                  String                      @id @map("id")
+  ontologyId          String                      @map("ontology_id")
+  conceptId           String                      @map("concept_id")
+  sourceType          OntologyMappingSourceType   @map("source_type") // DOCUMENT_CHUNK | TABLE | COLUMN
+  sourceRef           String                      @map("source_ref")
+  certificationStatus OntologyCertificationStatus @default(PROPOSED) @map("certification_status")
+  certifiedBy         String?                     @map("certified_by")
+  certifiedAt         DateTime?                   @map("certified_at") @db.Timestamptz
+
+  ontology Ontology        @relation(fields: [ontologyId], references: [id], onDelete: Cascade)
+  concept  OntologyConcept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@index([ontologyId])
+  @@map("ontology_mapping")
+}
+
+model OntologyMetric {
+  id                  String                      @id @map("id")
+  ontologyId          String                      @map("ontology_id")
+  name                String                      @map("name")
+  expression          String                      @map("expression")
+  certificationStatus OntologyCertificationStatus @default(PROPOSED) @map("certification_status")
+  certifiedBy         String?                     @map("certified_by")
+  certifiedAt         DateTime?                   @map("certified_at") @db.Timestamptz
+
+  ontology Ontology @relation(fields: [ontologyId], references: [id], onDelete: Cascade)
+
+  @@index([ontologyId])
+  @@map("ontology_metric")
+}</pre>
+        <div class="code-guide">
+          <div class="code-guide-title">Giải mã từng quy chuẩn trong file Prisma Schema</div>
+          <ol>
+            <li><strong>Tại sao viết 2 tên (ví dụ <code>marketCode</code> kèm <code>@map("market_code")</code>)?</strong> Trong code TypeScript team đặt tên theo kiểu dính chữ viết hoa (<code>camelCase</code>), còn Postgres dùng dấu gạch dưới (<code>snake_case</code>). Dòng <code>@map</code> / <code>@@map</code> bảo Prisma tự dịch qua lại giữa 2 thế giới.</li>
+            <li><strong>Khác biệt 3 kiểu xóa <code>onDelete</code>:</strong> <code>Cascade</code> (xóa 1 bản <code>Ontology</code> → tự xóa sạch 4 bảng con của nó cho gọn DB); <code>Restrict</code> (cấm xóa nhầm <code>Market</code> khi vẫn còn Ontology trỏ tới); <code>SetNull</code> (xóa khái niệm cha → khái niệm con vẫn sống, chỉ gỡ liên kết cha về rỗng).</li>
+            <li><strong>Tại sao có <code>@@index([marketCode, status])</code>?</strong> Giống mục lục sách: giúp câu query tìm bản <code>PUBLISHED</code> của 1 Market nhảy thẳng tới đúng dòng thay vì quét cả bảng.</li>
+          </ol>
+        </div>
+
+        <h4>Bước 2B — Chèn tay Partial Unique Index vào <code>migration.sql</code></h4>
+        <p>Prisma không tự sinh được <code>UNIQUE INDEX ... WHERE ...</code>. Sau khi chạy lệnh tạo migration, bạn mở file <code>migration.sql</code> dán thêm 3 dòng khóa cứng này vào cuối:</p>
+        <pre>-- Trong prisma/migrations/&lt;timestamp&gt;_add_ontology/migration.sql:
+CREATE UNIQUE INDEX "ontology_one_published_per_market_idx"
+  ON "ontology"("market_code")
+  WHERE "status" = 'PUBLISHED'::"ontology_status";</pre>
+        <div class="code-guide">
+          <div class="code-guide-title">Cơ chế hoạt động của Partial Unique Index</div>
+          <ol>
+            <li>Mệnh đề <code>WHERE "status" = 'PUBLISHED'</code> bảo Postgres: <em>"Chỉ ghi danh sách kiểm tra trùng lặp với những dòng đang là PUBLISHED"</em>. Nhờ vậy 1 Market có thể giữ hàng chục bản <code>DRAFT</code> hoặc <code>ARCHIVED</code> thoải mái, nhưng chèn bản <code>PUBLISHED</code> thứ 2 thì DB ném lỗi Unique Violation ngay lập tức.</li>
+            <li>Lưu ý quy trình: Sau khi sửa <code>migration.sql</code>, bắt buộc chạy <code>npm run build</code> để script cập nhật danh sách migration vào <code>migration-manifest.ts</code>.</li>
+          </ol>
+        </div>
+
+        <h4>Bước 3 — Viết Repository đọc/ghi <code>halfvec</code> &amp; Bind vào <code>rdsIocModule</code></h4>
+        <p>Vì Prisma không hiểu kiểu <code>halfvec</code> để <code>.create()</code> trực tiếp, ta viết <code>OntologyRepository</code> theo đúng khuôn <code>ChunkEmbeddingRepository</code>: nhận thêm tham số tùy chọn <code>db: Prisma.TransactionClient</code> để chạy chung Transaction với bước <code>DRAFT + Carry-over</code> ở <code>KB-123</code>:</p>
+        <pre>// 1. src/data/rds/repositories/ontology.repository.ts
+@injectable()
+export class OntologyRepository {
+  constructor(
+    @inject(PrismaService) private readonly prismaService: PrismaService
+  ) {}
+
+  async insertConceptWithVector(
+    args: {
+      id: string
+      ontologyId: string
+      label: string
+      synonyms: string[]
+      description?: string
+      evidence?: Record&lt;string, unknown&gt;
+      vec: number[]
+      model: string
+    },
+    db: Prisma.TransactionClient = this.prismaService.client
+  ): Promise&lt;void&gt; {
+    // Biến mảng số thành chuỗi '[0.12,-0.04,...]' để Postgres ép ::halfvec trong đúng 1 bind parameter
+    const dense = `[${args.vec.join(',')}]`
+    const evidenceJson = args.evidence ? JSON.stringify(args.evidence) : null
+    await db.$executeRaw`
+      INSERT INTO "ontology_concept"
+        ("id", "ontology_id", "label", "synonyms", "description", "evidence",
+         "embedding", "embedding_model", "certification_status")
+      VALUES
+        (${args.id}, ${args.ontologyId}, ${args.label}, ${args.synonyms}, ${args.description ?? null},
+         ${evidenceJson}::jsonb, ${dense}::halfvec, ${args.model},
+         'PROPOSED'::"ontology_certification_status")
+    `
+  }
+
+  async findPublishedByMarket(marketCode: string, db: Prisma.TransactionClient = this.prismaService.client) {
+    return db.ontology.findFirst({
+      where: { marketCode, status: OntologyStatus.PUBLISHED },
+      include: { concepts: true },
+    })
+  }
+
+  // Hai helper được Bước 4 (saveDraftVersion ở KB-123) gọi trực tiếp bên trong $transaction:
+  async getNextVersion(marketCode: string, db: Prisma.TransactionClient = this.prismaService.client): Promise&lt;number&gt; {
+    const latest = await db.ontology.findFirst({
+      where: { marketCode },
+      orderBy: { version: 'desc' },
+      select: { version: true },
+    })
+    return (latest?.version ?? 0) + 1
+  }
+
+  async copyCertifiedConcept(
+    args: { old: OntologyConcept; targetOntologyId: string; newId: string; newParentId: string | null },
+    db: Prisma.TransactionClient = this.prismaService.client
+  ): Promise&lt;void&gt; {
+    const { old } = args
+    // Dùng $executeRaw để copy trọn vẹn cả cột Unsupported("halfvec") mà Prisma.create không đọc/ghi thẳng được
+    await db.$executeRaw`
+      INSERT INTO "ontology_concept"
+        ("id", "ontology_id", "label", "synonyms", "description", "parent_id", "evidence",
+         "embedding", "embedding_model", "certification_status", "certified_by", "certified_at")
+      SELECT
+        ${args.newId}, ${args.targetOntologyId}, "label", "synonyms", "description", ${args.newParentId}, "evidence",
+        "embedding", "embedding_model", "certification_status", "certified_by", "certified_at"
+      FROM "ontology_concept"
+      WHERE "id" = ${old.id}
+    `
+  }
+
+  // Tìm nhanh top khái niệm gần nghĩa nhất bằng khoảng cách Cosine pgvector (&lt;=&gt;)
+  async findSimilarConcepts(ontologyId: string, vec: number[], limit = 5) {
+    const queryVec = `[${vec.join(',')}]`
+    return this.prismaService.client.$queryRaw&lt;Array&lt;{ id: string; label: string; similarity: number }&gt;&gt;`
+      SELECT "id", "label", 1 - ("embedding" &lt;=&gt; ${queryVec}::halfvec) AS "similarity"
+      FROM "ontology_concept"
+      WHERE "ontology_id" = ${ontologyId} AND "embedding" IS NOT NULL
+      ORDER BY "embedding" &lt;=&gt; ${queryVec}::halfvec ASC
+      LIMIT ${limit}
+    `
+  }
+}
+
+// 2. Export qua src/data/rds/repositories/index.ts (Mọi repository mới của 5 bảng đều phải xuất qua đây)
+export { OntologyRepository } from './ontology.repository'
+// (Tương tự nếu tách thành OntologyConceptRepository, OntologyRelationRepository, OntologyMappingRepository, OntologyMetricRepository)
+
+// 3. Bind vào src/data/rds/ioc-module.ts (Cẩn thận: KHÔNG nhầm sang src/data/db/ioc-module.ts!)
+bind(OntologyRepository).toSelf()</pre>
+        <div class="code-guide">
+          <div class="code-guide-title">Giải mã 3 kỹ thuật viết Repository chuẩn của repo</div>
+          <ol>
+            <li><strong>Kỹ thuật chuỗi vector <code>const dense = `[${args.vec.join(',')}]`</code> rồi <code>${dense}::halfvec</code>:</strong> Một vector dài 1536 số; nếu truyền 1536 biến lẻ sẽ rất chậm và dễ vượt giới hạn SQL, gói thành 1 chuỗi text rồi nhờ Postgres ép kiểu <code>::halfvec</code> chỉ tốn đúng 1 tham số.</li>
+            <li><strong>Tham số tùy chọn <code>db: Prisma.TransactionClient = this.prismaService.client</code>:</strong> Dấu <code>=</code> tạo giá trị mặc định: nếu ai gọi hàm riêng lẻ thì nó tự dùng kết nối <code>prismaService.client</code>; còn khi <code>KB-123</code> chạy chung trong <code>$transaction</code> thì truyền <code>tx</code> vào để lỗi bước nào là cả cụm tự rollback sạch sẽ.</li>
+            <li><strong>Công thức <code>1 - ("embedding" &lt;=&gt; ${queryVec}::halfvec)</code>:</strong> Trong pgvector, toán tử <code>&lt;=&gt;</code> trả về <em>khoảng cách</em> (<code>0</code> là giống hệt, càng lớn càng khác), lấy <code>1 - khoảng cách</code> sẽ ra điểm tương đồng từ <code>0 → 1</code> dễ đọc hơn.</li>
+          </ol>
+        </div>
+
+        <div class="box ok">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg> 3 tiêu chí nghiệm thu bắt buộc của <code>KB-122</code> (Integration Test trên Postgres thật):</div>
+          <ol style="margin:6px 0 0;padding-left:18px">
+            <li>Chạy migration sạch sẽ trên DB Postgres tạm (<code>disposable pgvector DB</code>).</li>
+            <li>Viết integration test chứng minh <strong>Partial Unique Index</strong> cho phép lưu nhiều bản <code>DRAFT</code>/<code>ARCHIVED</code> cho 1 Market nhưng <strong>bắt buộc báo lỗi</strong> khi chèn bản <code>PUBLISHED</code> thứ 2 cùng Market.</li>
+            <li>Mọi bảng mới đều có integration test đọc/ghi thật (không chỉ mock) và các repository mới được export ở <code>src/data/rds/repositories/index.ts</code> + bind trong <code>rdsIocModule</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CODE SIMULATION KB-123 -->
+    <section class="sec" id="sec-4">
+      <div class="sec-head">
+        <h2>4. Luồng &amp; Code Mô Phỏng Cho <code>KB-123</code> (Queue + Lambda <code>ontology-builder</code>)</h2>
+        <span class="sec-kicker">Sub-task 2 của KB-121</span>
+      </div>
+
+      <div class="card">
+        <div class="box eli5">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Mục tiêu của <code>KB-123</code>:</div>
+          Tạo ra một dây chuyền chạy ngầm qua SQS <code>kb-ontology</code> và Lambda <code>src/app/ontology-builder</code>. Mỗi khi được kích chạy cho 1 Market, AI sẽ tự đọc ~300 đoạn văn mẫu của Market đó, đề xuất ra các khái niệm + từ đồng nghĩa, gom những từ giống nhau (độ tương đồng &ge; <code>0.88</code>) gộp làm một, giữ lại các từ đã được duyệt trước đây (<code>carry-over</code>), rồi lưu thành một bản nháp <code>DRAFT</code> mới.
+        </div>
+
+        <div class="svg-wrap" data-title="Luồng xử lý 4 bước của OntologyDraftService trong KB-123">
+          <svg viewBox="0 0 1000 176" xmlns="http://www.w3.org/2000/svg" font-family='"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif'>
+            <defs><marker id="drArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#58a6ff"/></marker></defs>
+            <rect x="8" y="18" width="218" height="136" rx="10" fill="#161b22" stroke="#38587a"/>
+            <text x="117" y="42" text-anchor="middle" fill="#79c0ff" font-size="12.5" font-weight="700">1. Sample (~300 chunks)</text>
+            <text x="117" y="65" text-anchor="middle" fill="#c9d1d9" font-size="11">Lọc theo marketCode</text>
+            <text x="117" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">Bỏ parent (!isParentChunk)</text>
+            <text x="117" y="105" text-anchor="middle" fill="#c9d1d9" font-size="11">Bỏ trùng (duplicateId = null)</text>
+            <text x="117" y="126" text-anchor="middle" fill="#9da7b3" font-size="11">Rải đều theo từng document</text>
+
+            <rect x="252" y="18" width="234" height="136" rx="10" fill="#161b22" stroke="#444c56"/>
+            <text x="369" y="42" text-anchor="middle" fill="#d2a8ff" font-size="12.5" font-weight="700">2. Propose (Lô 20 chunks)</text>
+            <text x="369" y="65" text-anchor="middle" fill="#c9d1d9" font-size="11">Chia ~15 lô, mỗi lô ~20 chunk</text>
+            <text x="369" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">parseChatCompletion + Zod</text>
+            <text x="369" y="105" text-anchor="middle" fill="#e3b341" font-size="11">@Retry re-prompt nếu sai JSON</text>
+            <text x="369" y="126" text-anchor="middle" fill="#9da7b3" font-size="11">Đọc model từ secret doc-pipeline</text>
+
+            <rect x="512" y="18" width="234" height="136" rx="10" fill="#131e2b" stroke="#38587a"/>
+            <text x="629" y="42" text-anchor="middle" fill="#79c0ff" font-size="12.5" font-weight="700">3. Merge (Cosine ≥ 0.88)</text>
+            <text x="629" y="65" text-anchor="middle" fill="#c9d1d9" font-size="11">Embed các label mới sinh</text>
+            <text x="629" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">Gom cụm cosine ≥ mergeThreshold</text>
+            <text x="629" y="105" text-anchor="middle" fill="#c9d1d9" font-size="11">Mỗi cụm gọi LLM gộp 1 lần</text>
+            <text x="629" y="126" text-anchor="middle" fill="#9da7b3" font-size="11">Bỏ trùng từ đồng nghĩa</text>
+
+            <rect x="772" y="18" width="220" height="136" rx="10" fill="#15221b" stroke="#2d6a4f"/>
+            <text x="882" y="42" text-anchor="middle" fill="#7ee787" font-size="12.5" font-weight="700">4. Save &amp; Carry-over</text>
+            <text x="882" y="65" text-anchor="middle" fill="#c9d1d9" font-size="11">Chép lại concept đã CERTIFIED</text>
+            <text x="882" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">từ bản PUBLISHED hiện tại</text>
+            <text x="882" y="105" text-anchor="middle" fill="#7ee787" font-size="11">Lưu bảng mới status: DRAFT</text>
+            <text x="882" y="126" text-anchor="middle" fill="#9da7b3" font-size="11">Concept mới gán: PROPOSED</text>
+
+            <line x1="226" y1="86" x2="249" y2="86" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#drArr)"/>
+            <line x1="486" y1="86" x2="509" y2="86" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#drArr)"/>
+            <line x1="746" y1="86" x2="769" y2="86" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#drArr)"/>
+          </svg>
+        </div>
+
+        <div class="box ok">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg> Ví dụ dữ liệu chạy thật qua 4 bước cho Market <code>VN</code>:</div>
+          <strong>Bước 1 (Sample):</strong> Lấy 300 đoạn văn con (bỏ đoạn cha &amp; đoạn trùng) từ tài liệu bảo hiểm <code>VN</code>.<br>
+          <strong>Bước 2 (Propose):</strong> Chia 15 lần (mỗi lần 20 đoạn) gửi AI. Lô 1 AI gợi ý <code>"cooling-off period"</code>; Lô 4 AI gợi ý <code>"free-look"</code>.<br>
+          <strong>Bước 3 (Merge):</strong> Đổi 2 cụm từ thành vector, đo độ giống nhau: <code>Cosine("cooling-off period", "free-look") = 0.91 &ge; 0.88</code> → gom thành 1 cụm, AI chốt tên chính <code>"Cooling-off Period"</code> kèm từ đồng nghĩa <code>["free-look", "thời gian cân nhắc"]</code>.<br>
+          <strong>Bước 4 (Save + Carry-over):</strong> Bản v2 đang <code>PUBLISHED</code> có sẵn từ <code>"Policy Lapse"</code> (đã được người duyệt <code>CERTIFIED</code>). Hệ thống tạo bản v3 <code>DRAFT</code> mới, copy nguyên <code>"Policy Lapse" (CERTIFIED)</code> sang và thêm <code>"Cooling-off Period" (PROPOSED)</code> chờ duyệt.
+        </div>
+
+        <div class="tabs" id="kb123Tabs">
+          <button class="tab-btn active" data-tab="k3_srv">1. Bóc tách 4 hàm trong OntologyDraftService</button>
+          <button class="tab-btn" data-tab="k3_cfg">2. Queue + Secret Config</button>
+          <button class="tab-btn" data-tab="k3_ioc">3. Handler + IoC + AWS CDK</button>
+        </div>
+
+        <div class="tab-panel active" id="k3_srv">
+          <h4>Mảnh C — Bóc tách từng hàm trong <code>src/app/ontology-builder/services/ontology-draft.service.ts</code></h4>
+          <p>Thay vì đọc một cục code dài, bạn hãy xem <code>OntologyDraftService</code> như 1 nhạc trưởng (hàm <code>buildDraftForMarket</code>) điều phối đúng 4 công việc nhỏ bên dưới:</p>
+
+          <div class="timeline">
+            <div class="t-item">
+              <div class="t-badge">0</div>
+              <div>
+                <div class="t-title">Nhạc trưởng <code>buildDraftForMarket(marketCode)</code></div>
+                <div class="t-simple">Kiểm tra công tắc <code>cfg.ontology.enabled</code> trước. Nếu đang tắt thì thoát êm trả về <code>null</code>; nếu bật thì gọi lần lượt Bước 1 → 2 → 3 → 4.</div>
+                <pre>@injectable()
+export class OntologyDraftService {
+  constructor(
+    @inject(OntologyRepository) private readonly ontologyRepo: OntologyRepository,
+    @inject(DocumentChunkRepository) private readonly chunkRepo: DocumentChunkRepository,
+    @inject(LitellmService) private readonly litellmService: LitellmService,
+    @inject(KbDocPipelineConfigService) private readonly configService: KbDocPipelineConfigService,
+    @inject(PrismaService) private readonly prismaService: PrismaService
+  ) {}
+
+  async buildDraftForMarket(marketCode: string): Promise&lt;string | null&gt; {
+    const cfg = await this.configService.getConfig()
+    if (!cfg.ontology.enabled) return null // Feature flag mặc định OFF
+
+    const chunks = await this.sampleChunks(marketCode, cfg.ontology.sampleSize)
+    if (chunks.length === 0) return null
+
+    const proposed = []
+    for (const batch of chunkArray(chunks, 20)) {
+      const res = await this.proposeBatch(batch, cfg.ontology.draftModel)
+      proposed.push(...res.concepts)
+    }
+    const embeddingModel = cfg.semanticEmbeddingModel || cfg.chunkEmbeddingModel
+    const merged = await this.mergeConcepts(proposed, cfg.ontology, embeddingModel)
+    return this.saveDraftVersion(marketCode, merged, embeddingModel)
+  }
+}</pre>
+                <div class="code-guide">
+                  <div class="code-guide-title">Giải mã luồng chạy bên trong Nhạc trưởng</div>
+                  <ol>
+                    <li><strong>Chốt chặn <code>if (!cfg.ontology.enabled) return null</code>:</strong> Luôn kiểm tra công tắc bật/tắt ngay dòng đầu; nếu chưa bật cờ trên Secrets Manager thì job thoát êm không làm tốn tiền AI hay ghi rác vào DB.</li>
+                    <li><strong>Tại sao phải <code>for (const batch of chunkArray(chunks, 20))</code>?</strong> 300 đoạn văn nếu nhồi hết vào 1 lần hỏi AI sẽ quá dài, AI dễ bỏ sót chữ ở giữa hoặc vượt giới hạn token; chia nhỏ 15 lô × 20 đoạn giúp AI đọc kỹ từng cụm và thu đủ khái niệm hơn.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="t-item">
+              <div class="t-badge">1</div>
+              <div>
+                <div class="t-title">Bước 1: <code>sampleChunks(marketCode, sampleSize)</code> — Rút ~300 đoạn văn chia đều theo từng Document</div>
+                <div class="t-simple">Ticket <code>KB-123</code> yêu cầu <strong>stratified by document</strong> (chia đều theo từng tài liệu), lọc bỏ đoạn cha (dùng <code>isParentChunk</code> từ <code>@data/rds/utils</code>) và bỏ đoạn trùng (<code>duplicateId != null</code>).</div>
+                <pre>private async sampleChunks(marketCode: string, sampleSize: number): Promise&lt;DocumentChunk[]&gt; {
+  // 1. Lấy danh sách documentId của Market để chia đều suất (tránh 1 PDF dài chiếm hết 300 chỗ)
+  const docIds = await this.chunkRepo.findDistinctDocumentIdsByMarket(marketCode)
+  if (docIds.length === 0) return []
+  const perDocQuota = Math.max(1, Math.ceil(sampleSize / docIds.length))
+
+  const picked: DocumentChunk[] = []
+  for (const docId of docIds) {
+    const raw = await this.chunkRepo.findByDocument({ docId, excludeDuplicate: true, limit: perDocQuota * 2 })
+    // 2. Bỏ parent chunk (parent chỉ chứa khung ngữ cảnh lặp lại nội dung child)
+    const childOnly = raw.filter((c) =&gt; !isParentChunk(c)).slice(0, perDocQuota)
+    picked.push(...childOnly)
+    if (picked.length &gt;= sampleSize) break
+  }
+  return picked.slice(0, sampleSize)
+}</pre>
+                <div class="t-tech"><strong>Tại sao phải chia đều theo document (Stratified)?</strong> Nếu Market <code>VN</code> có 1 file hợp đồng dài 500 trang và 9 file quy định ngắn 5 trang, lấy bừa 300 dòng đầu sẽ bỏ sót toàn bộ 9 file ngắn. Ngoài ra, bỏ parent chunk và đoạn trùng tránh cho AI lặp khái niệm và tốn gấp 2-3 lần tiền token.</div>
+              </div>
+            </div>
+
+            <div class="t-item">
+              <div class="t-badge">2</div>
+              <div>
+                <div class="t-title">Bước 2: <code>proposeBatch(...)</code> — Nhờ AI đề xuất kèm lưới an toàn <code>@Retry</code></div>
+                <div class="t-simple">Gửi từng lô 20 đoạn lên LiteLLM kèm khuôn <code>zodResponseFormat</code>. Nếu AI lỡ trả sai định dạng JSON, decorator <code>@Retry</code> tự động nhắc lại đúng lỗi đó tối đa 3 lần (copy nguyên mẫu từ <code>TopicGenerationService</code>).</div>
+                <pre>@Logging('OntologyDraftService')
+@Retry({
+  retries: 3,
+  onRetry: (error) =&gt; {
+    const { response } = error as { response: string }
+    return {
+      retryMessages: [
+        { role: 'assistant', content: response || 'Empty response' },
+        { role: 'user', content: 'Your previous JSON could not be parsed. Return valid JSON matching schema.' },
+      ],
+    }
+  },
+})
+async proposeBatch(
+  chunks: DocumentChunk[],
+  draftModel: string,
+  { retryMessages }: TRetryParams&lt;TRetryAdditionalParams&gt; = {}
+) {
+  const responseFormat = z.object({
+    concepts: z.array(z.object({
+      label: z.string(), synonyms: z.array(z.string()), description: z.string(),
+    })),
+  })
+  const messages = buildProposeMessages(chunks)
+  if (retryMessages) messages.push(...retryMessages)
+  return this.litellmService.parseChatCompletion&lt;z.infer&lt;typeof responseFormat&gt;&gt;({
+    model: draftModel, messages, response_format: zodResponseFormat(responseFormat, 'output'),
+  })
+}</pre>
+                <div class="code-guide">
+                  <div class="code-guide-title">Giải mã 2 lớp áo giáp bảo vệ khi gọi AI</div>
+                  <ol>
+                    <li><strong>Lớp 1 — Khóa khuôn <code>zodResponseFormat(responseFormat, 'output')</code>:</strong> Gửi kèm bản thiết kế JSON (bắt buộc có mảng <code>concepts</code> gồm <code>label</code>, <code>synonyms</code>, <code>description</code>) để ép model AI chỉ được phép trả về đúng cấu trúc đó, và <code>z.infer&lt;...&gt;</code> tự suy ra kiểu TypeScript cho kết quả.</li>
+                    <li><strong>Lớp 2 — Tự sửa lỗi <code>@Retry({ retries: 3, onRetry })</code>:</strong> Dù đã khóa khuôn, thỉnh thoảng mạng hoặc AI vẫn trả JSON gãy. Decorator <code>@Retry</code> tự bắt lỗi đó, nhét câu trả lời sai (<code>role: 'assistant'</code>) + lời nhắc sửa (<code>role: 'user'</code>) vào biến <code>retryMessages</code> rồi chạy lại hàm tối đa 3 lần mà bạn không cần viết vòng lặp <code>while/try-catch</code> thủ công.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="t-item">
+              <div class="t-badge">3</div>
+              <div>
+                <div class="t-title">Bước 3: <code>mergeConcepts(...)</code> — Gom từ giống nhau ngưỡng Cosine &ge; <code>0.88</code></div>
+                <div class="t-simple">Lấy vector của từng tên khái niệm (<code>label</code>) bằng model embedding cấu hình sẵn (<code>semanticEmbeddingModel</code> / <code>chunkEmbeddingModel</code>) và ép kích thước <code>PGVECTOR_SUPPORTED_DIMENSION</code>, đo khoảng cách giữa chúng. Cụm nào gần nhau &ge; <code>0.88</code> thì gom vào 1 nhóm rồi nhờ LLM (<code>draftModel</code>) đặt 1 tên chuẩn chung + gộp danh sách <code>synonyms</code>.</div>
+                <pre>private async mergeConcepts(
+  concepts: ProposedConcept[],
+  cfg: OntologyPipelineConfig,
+  embeddingModel: string
+) {
+  if (concepts.length &lt;= 1) return concepts
+  const { data } = await this.litellmService.createEmbeddings({
+    input: concepts.map((c) =&gt; c.label),
+    model: embeddingModel,
+    dimensions: PGVECTOR_SUPPORTED_DIMENSION,
+    enableFallback: true,
+  })
+  const clusters = clusterByCosine(concepts, data.map((d) =&gt; d.embedding), cfg.mergeThreshold)
+  return this.llmMergeEachCluster(clusters, cfg.draftModel)
+}</pre>
+                <div class="t-tech"><strong>Luồng dữ liệu &amp; helper tự viết trong Step 3:</strong> <code>clusterByCosine</code> và <code>llmMergeEachCluster</code> là 2 hàm helper bạn viết trong <code>KB-123</code>. Ví dụ <code>["cooling-off period", "free-look", "Policy Lapse"]</code> → <code>clusterByCosine</code> đo cặp 1 &amp; 2 đạt <code>0.91 &ge; 0.88</code> nên gom thành <strong>Cụm 1 (2 từ)</strong> → gọi LLM gộp thành 1 concept + synonyms; còn <code>"Policy Lapse"</code> chỉ <code>0.42 &lt; 0.88</code> nằm riêng thành <strong>Cụm 2 (1 từ)</strong> nên giữ nguyên <em>không tốn tiền gọi LLM</em>!</div>
+              </div>
+            </div>
+
+            <div class="t-item">
+              <div class="t-badge">4</div>
+              <div>
+                <div class="t-title">Bước 4: <code>saveDraftVersion(...)</code> — Embed ngoài Transaction, ghi DB gọn trong <code>$transaction</code></div>
+                <div class="t-simple">Đọc bản <code>PUBLISHED</code> hiện tại và gọi API embed vector cho các concept mới <strong>TRƯỚC KHI mở Transaction</strong>, sau đó mới mở <code>$transaction</code> để: tạo <code>v3 DRAFT</code> → chép nguyên các concept <code>CERTIFIED</code> (<code>carry-over</code>) → ghi các concept mới trạng thái <code>PROPOSED</code>.</div>
+                <pre>private async saveDraftVersion(
+  marketCode: string,
+  newConcepts: MergedConcept[],
+  embeddingModel: string
+): Promise&lt;string&gt; {
+  // 1. Đọc bản PUBLISHED + lọc trước những khái niệm chưa từng được CERTIFIED (check cả label &amp; synonyms)
+  const published = await this.ontologyRepo.findPublishedByMarket(marketCode)
+  const certifiedTerms = new Set&lt;string&gt;()
+  for (const old of published?.concepts ?? []) {
+    if (old.certificationStatus !== OntologyCertificationStatus.CERTIFIED) continue
+    certifiedTerms.add(old.label.toLowerCase())
+    old.synonyms.forEach((s) =&gt; certifiedTerms.add(s.toLowerCase()))
+  }
+  const fresh = newConcepts.filter((c) =&gt; !certifiedTerms.has(c.label.toLowerCase()))
+
+  // 2. Gọi API LiteLLM embed vector NGOÀI Transaction để tránh giữ lock Postgres khi chờ mạng!
+  const vectors = fresh.length &gt; 0
+    ? await this.embedConceptLabels(fresh.map((c) =&gt; c.label), embeddingModel)
+    : []
+
+  // 3. Mở Transaction thuần ghi Postgres siêu nhanh (tạo DRAFT + Carry-over + ghi vector)
+  return this.prismaService.client.$transaction(async (tx) =&gt; {
+    const nextVersion = await this.ontologyRepo.getNextVersion(marketCode, tx)
+    const draftId = randomUUID()
+    await tx.ontology.create({
+      data: { id: draftId, marketCode, version: nextVersion, status: OntologyStatus.DRAFT },
+    })
+
+    // Carry-over: cấp ID mới cho concept CERTIFIED và giữ bảng ánh xạ oldId -> newId để nối lại cây parentId
+    const certifiedList = (published?.concepts ?? []).filter(
+      (c) =&gt; c.certificationStatus === OntologyCertificationStatus.CERTIFIED
+    )
+    const idMap = new Map&lt;string, string&gt;(certifiedList.map((c) =&gt; [c.id, randomUUID()]))
+    for (const old of certifiedList) {
+      await this.ontologyRepo.copyCertifiedConcept(
+        { old, targetOntologyId: draftId, newId: idMap.get(old.id)!, newParentId: old.parentId ? idMap.get(old.parentId) ?? null : null },
+        tx
+      )
+    }
+
+    for (let i = 0; i &lt; fresh.length; i++) {
+      await this.ontologyRepo.insertConceptWithVector(
+        { id: randomUUID(), ontologyId: draftId, ...fresh[i], vec: vectors[i], model: embeddingModel },
+        tx
+      )
+    }
+    return draftId
+  })
+}</pre>
+                <div class="t-tech"><strong>2 điểm tinh tế trong Bước 4:</strong> (1) Tuyệt đối không gọi API LiteLLM bên trong <code>$transaction</code> để tránh giữ lock Postgres chờ mạng gây timeout; (2) Khi <em>carry-over</em> sang version nháp mới, mỗi dòng nhận <code>id</code> mới nên phải ánh xạ qua <code>idMap</code> để không làm đứt cây cha-con (<code>parentId</code>) và giữ nguyên <code>certifiedBy</code>/<code>certifiedAt</code>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="k3_cfg">
+          <h4>Mảnh A — Khai báo Queue <code>kb-ontology</code> (2 file tự động khớp nhau)</h4>
+          <p>Bạn chỉ cần tạo file config 4 dòng trong thư mục hạ tầng SQS: hệ thống CDK (<code>sqs-stack/index.ts</code>) tự quét glob <code>**/*.queue.ts</code> để dựng Queue AWS, gắn sẵn hàng đợi lỗi <code>common-dlq</code> và timeout <code>900s</code>.</p>
+          <pre>// File 1: src/data/queue/queues/kb-ontology.queue.ts (Tên chuẩn để App gửi/nhận)
+import { SqsQueue } from '@data/queue/sqs-queue'
+export class KbOntologyQueue extends SqsQueue {
+  static readonly name = 'kb-ontology'
+}
+
+// File 2: src/infra/backend-stack/sqs-stack/sqs/kb-ontology.queue.ts (4 dòng để CDK tự quét!)
+import { QueueProps } from 'aws-cdk-lib/aws-sqs'
+import { KbOntologyQueue } from '@data/queue/queues'
+const queueConfig: QueueProps = { queueName: KbOntologyQueue.name }
+export default queueConfig</pre>
+
+          <h4>Mảnh B — Thêm block <code>ontology</code> vào <code>KbDocPipelineConfigService</code></h4>
+          <p>Dùng y hệt hàm <code>toNumber</code> và pattern kiểm tra lỗi của <code>dedup</code>: thêm vào interface <code>DocPipelineConfig</code>, khối fallback khi chạy <code>local</code>, và hàm <code>normalizeConfig</code> để dù Secret chưa kịp thêm block <code>ontology</code> thì app vẫn chạy an toàn với <code>enabled: false</code>:</p>
+          <pre>// Trong src/core/module/services/kb/kb-doc-pipeline-config.service.ts:
+export interface OntologyPipelineConfig {
+  enabled: boolean
+  draftModel: string
+  taggingModel: string
+  sampleSize: number
+  mergeThreshold: number
+  maxConceptsPerChunk: number
+}
+
+// 1. Thêm vào interface DocPipelineConfig + fallback khi ENV.ENVIRONMENT === 'local':
+//    ontology: { enabled: false, draftModel: 'gemini-3.5-flash', taggingModel: 'gemini-3.5-flash',
+//                sampleSize: 300, mergeThreshold: 0.88, maxConceptsPerChunk: 5 }
+
+// 2. Bên trong normalizeConfig(rawConfig):
+const suppliedOntology = rawConfig.ontology
+if (
+  suppliedOntology !== undefined &amp;&amp;
+  (typeof suppliedOntology !== 'object' || suppliedOntology === null || Array.isArray(suppliedOntology))
+) {
+  throw new Error('Invalid doc pipeline config: ontology must be an object')
+}
+const rawOntology = (suppliedOntology ?? {}) as Record&lt;string, unknown&gt;
+if (rawOntology.enabled !== undefined &amp;&amp; typeof rawOntology.enabled !== 'boolean') {
+  throw new Error('Invalid doc pipeline config: ontology.enabled must be a boolean')
+}
+const ontology: OntologyPipelineConfig = {
+  enabled: rawOntology.enabled ?? false, // Mặc định TẮT theo KB-121
+  draftModel: (typeof rawOntology.draftModel === 'string' &amp;&amp; rawOntology.draftModel) || 'gemini-3.5-flash',
+  taggingModel: (typeof rawOntology.taggingModel === 'string' &amp;&amp; rawOntology.taggingModel) || 'gemini-3.5-flash',
+  sampleSize: toNumber(rawOntology.sampleSize, 300),
+  mergeThreshold: toNumber(rawOntology.mergeThreshold, 0.88),
+  maxConceptsPerChunk: toNumber(rawOntology.maxConceptsPerChunk, 5),
+}
+// Và trả thêm field `ontology` trong return { ..., dedup, ontology }!</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Vì sao chia Queue làm 2 file &amp; kiểm tra Config kỹ như vậy?</div>
+            <ol>
+              <li><strong>Queue 2 file (<code>@data/queue</code> vs <code>@infra/sqs-stack</code>):</strong> File 1 là tên chuẩn dùng chung trong code TypeScript; File 2 đặt vào thư mục <code>sqs/</code> để lúc deploy, CDK tự quét mọi file <code>*.queue.ts</code> mà tạo hàng đợi AWS + gắn sẵn rổ lỗi <code>common-dlq</code> — không phải cấu hình tay trên web AWS.</li>
+              <li><strong>Tại sao phải kiểm tra từng trường trong <code>normalizeConfig</code>?</strong> File cấu hình lưu dưới dạng JSON trên AWS Secrets Manager do con người sửa tay; kiểm tra <code>typeof ... !== 'boolean'</code> và dùng <code>toNumber</code> giúp phát hiện ngay lỗi gõ nhầm kiểu dữ liệu (như <code>"enabled": "yes"</code>) thay vì để hệ thống chạy sai âm thầm.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="k3_ioc">
+          <h4>Mảnh D — Đủ 5 mảnh ghép của Lambda Worker: Handler → Container → Module → Processor → AWS CDK</h4>
+          <p>Code nối theo đúng thứ tự thực thi: Lambda gọi <code>index.handler.ts</code> → nạp <code>ioc.container.ts</code> → đọc đăng ký từ <code>ioc.module.ts</code> → chạy <code>SqsOntologyProcessor</code> → gọi sang <code>OntologyDraftService</code>. Lưu ý CDK bỏ 3 layer ảnh/PDF nặng (GraphicsMagick, GhostScript, Sharp):</p>
+          <pre>// 1. src/app/ontology-builder/index.handler.ts (Cửa vào đầu tiên khi AWS SQS đánh thức)
+import { SQSEvent } from 'aws-lambda'
+import 'reflect-metadata' // Dòng 1 bắt buộc!
+import { ensureDbInitialized } from '@external/aws/rds'
+import { extractQueueNameFromEventSourceArn } from '@external/aws/sqs'
+import { SqsQueueEventProcessor } from '@app/ontology-builder/sqs-processor'
+import { iocContainer } from './ioc.container'
+
+export const sqsHandler = async (event: SQSEvent) =&gt; {
+  await ensureDbInitialized()
+  for (const record of event.Records) {
+    const queueName = extractQueueNameFromEventSourceArn(record.eventSourceARN)
+    const processor = iocContainer.getNamed&lt;SqsQueueEventProcessor&gt;(SqsQueueEventProcessor, queueName)
+    await processor.process(record)
+  }
+  return true
+}
+
+// 2. src/app/ontology-builder/ioc.container.ts (Nạp đủ 5 kho giống doc-pipeline)
+export const iocContainer = createIocContainer()
+iocContainer.load(
+  iocModule,          // chứa OntologyDraftService + SqsOntologyProcessor
+  dbIocModule,
+  rdsIocModule,       // chứa OntologyRepository
+  externalIocModule,  // chứa LitellmService, PrismaService
+  coreIocModule       // chứa KbDocPipelineConfigService
+)
+
+// 3. src/app/ontology-builder/ioc.module.ts &amp; SqsOntologyProcessor (Cầu nối ARN → Service)
+export const iocModule = createIocContainerModule((bind) =&gt; {
+  bind(OntologyDraftService).toSelf()
+  bind(SqsQueueEventProcessor).to(SqsOntologyProcessor).whenTargetNamed(formatInfraResourceName(KbOntologyQueue.name))
+})
+
+@injectable()
+export class SqsOntologyProcessor implements SqsQueueEventProcessor {
+  constructor(@inject(OntologyDraftService) private readonly draftService: OntologyDraftService) {}
+  async process(record: SQSRecord) {
+    const payload = JSON.parse(record.body) as { marketCode?: string }
+    if (!payload.marketCode) {
+      throw new Error('Invalid kb-ontology SQS payload: missing marketCode') // Đẩy lỗi về SQS retry / common-dlq
+    }
+    await this.draftService.buildDraftForMarket(payload.marketCode)
+  }
+}
+
+// 4. Trong AWS CDK (copy từ DocPipelineStack nhưng BỎ 3 layer ảnh/PDF &amp; sharp):
+// [MỚI KB-123] Khai báo thêm SQS_KB_ONTOLOGY vào enum MONITORED_WORKER_LAMBDA_NAMES
+new NodejsFunction(this.scope, 'OntologyBuilderSqsWatcher', {
+  functionName: formatInfraResourceName(MONITORED_WORKER_LAMBDA_NAMES.SQS_KB_ONTOLOGY),
+  runtime: Runtime.NODEJS_22_X,
+  handler: 'sqsHandler',
+  timeout: Duration.seconds(900),
+  entry: join(__dirname, '../../../../build/app/ontology-builder/index.handler.js'),
+  ...(this.commonStack.vpcConfig ?? {}),
+  environment: { ...ENV },
+})
+// Gắn trigger batchSize: 1 &amp; maxConcurrency thấp (vd: 2) + cấp smSecrets:
+// [DOC_PIPELINE_CONFIG_SM_SECRET_NAME, FWD_LITELLM_API_KEY_MAPPING.default]</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế nối 4 mảnh từ AWS xuống Service</div>
+            <ol>
+              <li><strong>Tại sao cả <code>iocModule</code> lẫn CDK Queue đều phải dùng <code>formatInfraResourceName(...)</code>?</strong> Khi deploy lên các môi trường như <code>dev-henry</code> hay <code>prod</code>, tên Queue thật trên AWS luôn có tiền tố môi trường (vd: <code>dev-henry-fwd-kb-studio-kb-ontology</code>). Nếu bên <code>ioc.module.ts</code> quên gắn prefix giống CDK, lúc Lambda tách tên từ ARN để gọi <code>getNamed</code> sẽ tìm không bao giờ khớp!</li>
+              <li><strong>Tại sao kiểm tra <code>if (!payload.marketCode) throw new Error(...)</code>?</strong> Khi ném lỗi (<code>throw</code>) ra khỏi <code>sqsHandler</code>, AWS SQS tự hiểu tin nhắn đó xử lý thất bại để thử lại rồi đẩy vào <code>common-dlq</code> cho kỹ sư xem lại; ngược lại khi <code>ontology.enabled === false</code> ta <code>return null</code> nhẹ nhàng để SQS xóa tin nhắn bình thường.</li>
+              <li><strong>Tại sao bỏ 3 layer <code>sharp</code>/<code>ghostScript</code>/<code>graphicsMagick</code>?</strong> 3 layer đó nặng hàng trăm MB chỉ dùng để cắt ảnh/PDF ở <code>doc-pipeline</code>; Lambda <code>ontology-builder</code> chỉ đọc text DB và gọi AI nên bỏ đi sẽ khởi động (cold-start) nhanh hơn hẳn.</li>
+            </ol>
+          </div>
+          <div class="t-tech"><strong>Kinh nghiệm thực tế từ <code>doc-pipeline.stack.ts</code>:</strong> Ở <code>kb-100-wt</code>, queue <code>kb-chunk</code> buộc phải tách ra Lambda riêng (<code>chunkQueueWatcherLambda</code>) với <code>maxConcurrency</code> thấp vì gọi LLM liên tục rất dễ đụng giới hạn RPM (như model UAT từng ghi nhận 15 RPM). Đó cũng là lý do <code>kb-ontology</code> nên chạy Lambda riêng, gọn nhẹ và giới hạn concurrency thấp.</div>
+
+          <div class="box ok">
+            <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg> 2 tiêu chí nghiệm thu bắt buộc của <code>KB-123</code>:</div>
+            <ol style="margin:6px 0 0;padding-left:18px">
+              <li><strong>Unit test bao phủ đủ 4 hành vi:</strong> (1) stratified sampling bỏ parent &amp; duplicate, (2) parse JSON đề xuất + <code>@Retry</code>, (3) gom cụm Cosine theo <code>mergeThreshold</code>, và (4) giữ nguyên concept <code>CERTIFIED</code> (<code>carry-over</code>).</li>
+              <li><strong>Cold-start IoC resolution test:</strong> Nạp thử <code>iocContainer</code> từ trạng thái trắng phải resolve thành công <code>SqsQueueEventProcessor</code> (không thiếu binding hay vòng lặp import).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: END-TO-END FLOW SUMMARY -->
+    <section class="sec" id="sec-5">
+      <div class="sec-head">
+        <h2>5. Đường Chạy Thật Từ A → Z Khi Hệ Thống Vận Hành (Epic <code>KB-121</code>)</h2>
+        <span class="sec-kicker">Bức tranh toàn diện</span>
+      </div>
+
+      <div class="card">
+        <div class="svg-wrap" data-title="Vòng đời Ontology A → Z: Giai đoạn 1 Draft (KB-123) → Giai đoạn 2 Publish (KB-122 Lock 1 bản) → Giai đoạn 3 Search">
+          <svg viewBox="0 0 920 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vòng đời Ontology A đến Z">
+            <defs>
+              <marker id="lcArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+              </marker>
+            </defs>
+            <rect x="14" y="16" width="272" height="140" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+            <text x="30" y="42" fill="#79c0ff" font-size="13" font-weight="700">1. Draft (KB-123 chạy ngầm)</text>
+            <text x="30" y="64" fill="#c9d1d9" font-size="12">SQS kb-ontology → Lambda mới</text>
+            <text x="30" y="84" fill="#8b949e" font-size="11.5">• Sample 300 đoạn văn theo Market</text>
+            <text x="30" y="102" fill="#8b949e" font-size="11.5">• AI đề xuất + gom cụm Cosine ≥ 0.88</text>
+            <text x="30" y="120" fill="#56d364" font-size="11.5">• Tạo v3 DRAFT (giữ CERTIFIED v2)</text>
+
+            <line x1="286" y1="86" x2="322" y2="86" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#lcArr)"/>
+
+            <rect x="326" y="16" width="272" height="140" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+            <text x="342" y="42" fill="#d2a8ff" font-size="13" font-weight="700">2. Certify &amp; Publish (KB-122)</text>
+            <text x="342" y="64" fill="#c9d1d9" font-size="12">Người duyệt hoặc Admin API bấm Phát hành</text>
+            <text x="342" y="84" fill="#8b949e" font-size="11.5">• Chốt từng khái niệm CERTIFIED</text>
+            <text x="342" y="102" fill="#e3b341" font-size="11.5">• Hạ v2 cũ thành ARCHIVED</text>
+            <text x="342" y="120" fill="#56d364" font-size="11.5">• Khóa cứng v3 là 1 PUBLISHED duy nhất</text>
+
+            <line x1="598" y1="86" x2="634" y2="86" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#lcArr)"/>
+
+            <rect x="638" y="16" width="268" height="140" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+            <text x="654" y="42" fill="#56d364" font-size="13" font-weight="700">3. Serve &amp; Search (doc-pipeline)</text>
+            <text x="654" y="64" fill="#c9d1d9" font-size="12">Phục vụ người dùng cuối tìm kiếm</text>
+            <text x="654" y="84" fill="#8b949e" font-size="11.5">• Gắn thẻ concepts lên từng chunk</text>
+            <text x="654" y="102" fill="#79c0ff" font-size="11.5">• Khách gõ: "free-look"</text>
+            <text x="654" y="120" fill="#56d364" font-size="11.5">• Mở rộng: tìm trúng "cooling-off period"</text>
+          </svg>
+        </div>
+
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-badge">A</div>
+            <div>
+              <div class="t-title">Giai đoạn 1 — Draft (<code>KB-123</code> vừa xây)</div>
+              <div class="t-simple">Tin nhắn đổ vào queue <code>kb-ontology</code> → Lambda <code>ontology-builder</code> dậy đọc 300 đoạn văn mẫu → AI đề xuất &amp; gom cụm → tạo bản <code>DRAFT</code> lưu bảng Postgres <code>ontology</code> + <code>ontology_concept</code> (kèm giữ nguyên từ đã duyệt từ bản cũ).</div>
+            </div>
+          </div>
+          <div class="t-item">
+            <div class="t-badge">B</div>
+            <div>
+              <div class="t-title">Giai đoạn 2 — Certify &amp; Publish (Các ticket tiếp sau dưới <code>KB-121</code>)</div>
+              <div class="t-simple">Người quản trị nghiệp vụ (BU approver) xem bản nháp, duyệt từng khái niệm từ <code>PROPOSED</code> sang <code>CERTIFIED</code> rồi bấm Publish. Nhờ Partial Unique Index của <code>KB-122</code>, hệ thống khóa chặt tại một thời điểm chỉ có đúng 1 bản <code>PUBLISHED</code> cho mỗi Market (bản cũ chuyển thành <code>ARCHIVED</code>).</div>
+            </div>
+          </div>
+          <div class="t-item">
+            <div class="t-badge">C</div>
+            <div>
+              <div class="t-title">Giai đoạn 3 — Serve, Search &amp; Mở rộng Phase 2 (<code>KB-121</code> trọn vẹn)</div>
+              <div class="t-simple">Ở luồng <code>doc-pipeline</code> (Lambda 2), từng chunk mới &amp; re-tag đều mang thêm thẻ <code>concepts</code> đồng bộ lên cả <strong>pgvector và Pinecone</strong>. Khi bật cờ <code>ontology.queryExpansion</code>, người dùng gõ <code>"free-look"</code> thì API Search mở rộng đồng nghĩa để tìm trúng đoạn viết <code>"cooling-off period"</code>, trả kèm <code>matchedConcepts</code> và cho lọc theo <code>concepts</code>. Ngoài ra, <code>KB-121</code> hỗ trợ import/export chuẩn <strong>Apache Ossie YAML</strong> để Phase 2 (Text-to-SQL qua <code>OntologyMapping</code> / <code>OntologyMetric</code>) dùng lại được.</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:20px">Chuỗi gọi hàm xuyên file (Call Stack từ SQS tới Postgres)</h4>
+        <div class="flow-strip" style="line-height:2">
+          <span class="flow-pill">SQS { marketCode }</span> →
+          <span class="flow-pill">sqsHandler()</span> →
+          <span class="flow-pill">SqsOntologyProcessor.process()</span> →
+          <span class="flow-pill">OntologyDraftService.buildDraftForMarket()</span> →
+          <span class="flow-pill">sampleChunks()</span> →
+          <span class="flow-pill">proposeBatch() ×15 [@Retry]</span> →
+          <span class="flow-pill">mergeConcepts()</span> →
+          <span class="flow-pill">embedConceptLabels() [ngoài tx]</span> →
+          <span class="flow-pill">$transaction → OntologyRepository</span>
+        </div>
+
+        <div class="tracer-box" id="flowTracer">
+          <div class="tracer-head">
+            <h4>Theo dõi trực tiếp 1 tin nhắn chạy xuyên code (Bấm từng bước 1 → 6)</h4>
+            <div class="tracer-controls">
+              <button type="button" class="icon-btn" id="tracerPrevBtn">Trước</button>
+              <span class="tag t-sky" id="tracerStepBadge">Bước 1 / 6</span>
+              <button type="button" class="icon-btn" id="tracerNextBtn">Tiếp theo</button>
+            </div>
+          </div>
+          <div class="tracer-nav" id="tracerNav">
+            <button type="button" class="tracer-pill active" data-step="0">1. SQS Event</button>
+            <button type="button" class="tracer-pill" data-step="1">2. Handler &amp; IoC</button>
+            <button type="button" class="tracer-pill" data-step="2">3. Processor &amp; Config</button>
+            <button type="button" class="tracer-pill" data-step="3">4. Sample &amp; AI Propose</button>
+            <button type="button" class="tracer-pill" data-step="4">5. Cosine Merge</button>
+            <button type="button" class="tracer-pill" data-step="5">6. DB Transaction</button>
+          </div>
+          <div class="tracer-grid">
+            <div class="tracer-kv">
+              <div class="tracer-k">File &amp; Hàm đang chạy</div>
+              <div class="tracer-v" id="trFile"></div>
+            </div>
+            <div class="tracer-kv">
+              <div class="tracer-k">Dữ liệu đầu vào (Input)</div>
+              <div class="tracer-v" id="trInput"></div>
+            </div>
+            <div class="tracer-kv">
+              <div class="tracer-k">Cơ chế xử lý bên trong</div>
+              <div class="tracer-v" id="trProcess"></div>
+            </div>
+            <div class="tracer-kv">
+              <div class="tracer-k">Đầu ra / Trạng thái kế tiếp</div>
+              <div class="tracer-v" id="trOutput"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TRAPS & PR CHECKLIST -->
+    <section class="sec" id="sec-6">
+      <div class="sec-head">
+        <h2>6. 5 Chỗ Cực Dễ Dính Bẫy Khi Code &amp; Checklist Pass Gate PR</h2>
+        <span class="sec-kicker">An toàn &amp; Nghiệm thu</span>
+      </div>
+
+      <div class="card">
+        <div class="box danger">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> 5 bẫy nhớ tránh tuyệt đối khi đụng vào <code>KB-122</code> &amp; <code>KB-123</code></div>
+          <ol>
+            <li><strong>Mở nhầm thư mục làm việc:</strong> Chỉ đọc mẫu ở <code>kb-100-wt/</code>; khi code phải tách worktree mới từ <code>origin/main</code> (không sửa vào <code>kb-100-wt/</code>, <code>kb-7-wt/</code>, <code>kb-119-wt/</code> hay <code>genai-kb-studio-backend/</code> đang kẹt <code>feat/kb-99*</code>).</li>
+            <li><strong>Bind nhầm DynamoDB thay vì Postgres:</strong> Repo của <code>KB-122</code> phải đặt ở <code>src/data/rds/repositories/</code> và bind vào <strong><code>src/data/rds/ioc-module.ts</code></strong>, không phải <code>src/data/db/</code>!</li>
+            <li><strong>Quên chạy <code>npm run build</code> hoặc sửa tay vào file sinh tự động:</strong> CDK đọc Lambda trong <code>build/app/...</code> và API healthcheck kiểm tra qua <code>migration-manifest.ts</code> — cả hai đều do <code>npm run build</code> sinh ra; tuyệt đối <strong>không sửa tay vào file route/spec/build được generate</strong> (<code>AGENTS.md</code>).</li>
+            <li><strong>Để mặc định feature flag <code>enabled: true</code> hoặc dùng chuỗi cứng thay Enum:</strong> Epic <code>KB-121</code> bắt buộc mọi thứ nằm sau feature flag <strong>mặc định TẮT (<code>false</code>)</strong>, và mọi trạng thái/action cố định phải dùng Enum trong <code>ontology.const.ts</code> (không dùng free-text magic string).</li>
+            <li><strong>Gắn nhầm layer ảnh nặng cho Lambda AI &amp; tin vào mock khi test DB:</strong> <code>ontology-builder</code> không bóc ảnh/PDF, đừng copy 3 layer <code>sharp</code>/<code>ghostScript</code>/<code>graphicsMagick</code>. Khi viết test DB/transaction/retry, <code>AGENTS.md</code> nhắc rõ: <strong>mock không chứng minh được Postgres lock, rollback hay vector SQL</strong> — phải pass <code>npm run test:sync:disposable</code> và báo rõ nếu có suite nào bị skip.</li>
+          </ol>
+        </div>
+
+        <h4>Các lệnh bắt buộc chạy xanh trước khi tạo PR (<code>AGENTS.md</code>)</h4>
+        <pre># 1. Tạo worktree mới sạch từ origin/main:
+git fetch origin &amp;&amp; git worktree add ../kb-122-wt -b feat/kb-122-ontology origin/main
+
+# 2. Chạy đủ các cổng kiểm tra PR:
+npm run build
+NODE_OPTIONS=--max-old-space-size=4096 npm run test:coverage
+NODE_OPTIONS=--max-old-space-size=4096 npm run test:sync:disposable   # Test DB thật (0 skipped!)
+npm run lint &amp;&amp; npm run typecheck &amp;&amp; npm run lint:circular</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 7: VERIFIED REAL CODE REFERENCE FROM kb-100-wt -->
+    <section class="sec" id="sec-7">
+      <div class="sec-head">
+        <h2>7. Kho Code Thật 100% Trong <code>kb-100-wt/</code> (Copy Mẫu Chuẩn Team)</h2>
+        <span class="sec-kicker">Đối chiếu từng dòng</span>
+      </div>
+
+      <div class="card">
+        <div class="box ok">
+          <div class="box-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg> Phân biệt rạch ròi với Mục 3 &amp; 4:</div>
+          Tất cả code dưới đây được chép nguyên văn từ các file đang chạy thật trong <strong><code>kb-100-wt/</code></strong>. Khi làm <code>KB-122</code> hay <code>KB-123</code>, bạn dùng đúng cấu trúc, tên hàm và cách đặt kiểu dữ liệu ở đây làm khuôn chuẩn để không bị rớt khi review PR.
+        </div>
+
+        <div class="svg-wrap" data-title="Đường đi thực tế giữa các file thật trong kb-100-wt/ (từ Hạ tầng SQS/CDK đến Postgres halfvec)">
+          <svg viewBox="0 0 960 184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Luồng đi giữa các file thật trong kb-100-wt">
+            <defs>
+              <marker id="realArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+              </marker>
+            </defs>
+            <rect x="12" y="18" width="212" height="148" rx="10" fill="#1d1a14" stroke="#d29922" stroke-width="1.5"/>
+            <text x="26" y="42" fill="#e3b341" font-size="12.5" font-weight="700">1. Hạ tầng &amp; Queue (CDK)</text>
+            <text x="26" y="64" fill="#c9d1d9" font-size="11.5">• kb-chunk.queue.ts (Tên)</text>
+            <text x="26" y="84" fill="#c9d1d9" font-size="11.5">• sqs-stack/index.ts (DLQ)</text>
+            <text x="26" y="104" fill="#c9d1d9" font-size="11.5">• doc-pipeline.stack.ts</text>
+            <text x="26" y="128" fill="#9da7b3" font-size="11.5">Gắn batchSize: 1 &amp; cấp</text>
+            <text x="26" y="146" fill="#9da7b3" font-size="11.5">quyền smSecrets cho Lambda</text>
+
+            <line x1="224" y1="92" x2="250" y2="92" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#realArr)"/>
+
+            <rect x="254" y="18" width="222" height="148" rx="10" fill="#131e2b" stroke="#58a6ff" stroke-width="1.5"/>
+            <text x="268" y="42" fill="#79c0ff" font-size="12.5" font-weight="700">2. Cửa vào Lambda &amp; IoC</text>
+            <text x="268" y="64" fill="#c9d1d9" font-size="11.5">• doc-pipeline/index.handler.ts</text>
+            <text x="268" y="84" fill="#c9d1d9" font-size="11.5">  import 'reflect-metadata'</text>
+            <text x="268" y="104" fill="#c9d1d9" font-size="11.5">  ensureDbInitialized()</text>
+            <text x="268" y="124" fill="#c9d1d9" font-size="11.5">• ioc.container.ts (5 kho)</text>
+            <text x="268" y="146" fill="#56d364" font-size="11.5">→ getNamed(Processor, queue)</text>
+
+            <line x1="476" y1="92" x2="502" y2="92" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#realArr)"/>
+
+            <rect x="506" y="18" width="220" height="148" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+            <text x="520" y="42" fill="#d2a8ff" font-size="12.5" font-weight="700">3. Logic AI &amp; Secret Config</text>
+            <text x="520" y="64" fill="#c9d1d9" font-size="11.5">• kb-doc-pipeline-config...</text>
+            <text x="520" y="84" fill="#c9d1d9" font-size="11.5">• topic-generation.service.ts</text>
+            <text x="520" y="104" fill="#e3b341" font-size="11.5">  (@Retry + zodResponseFormat)</text>
+            <text x="520" y="124" fill="#c9d1d9" font-size="11.5">• kb-chunk-embedding...</text>
+            <text x="520" y="146" fill="#9da7b3" font-size="11.5">  (bỏ parent, tạo vector 1536)</text>
+
+            <line x1="726" y1="92" x2="752" y2="92" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#realArr)"/>
+
+            <rect x="756" y="18" width="192" height="148" rx="10" fill="#15221b" stroke="#3fb950" stroke-width="1.5"/>
+            <text x="770" y="42" fill="#56d364" font-size="12.5" font-weight="700">4. Kho RDS Postgres</text>
+            <text x="770" y="64" fill="#c9d1d9" font-size="11.5">• chunk-embedding.repo...</text>
+            <text x="770" y="84" fill="#7ee787" font-size="11.5">  $executeRaw ::halfvec</text>
+            <text x="770" y="104" fill="#c9d1d9" font-size="11.5">• rds/ioc-module.ts</text>
+            <text x="770" y="124" fill="#c9d1d9" font-size="11.5">• schema.prisma</text>
+            <text x="770" y="146" fill="#9da7b3" font-size="11.5">• migrations/...sql</text>
+          </svg>
+        </div>
+
+        <div class="tabs" id="realCodeTabs">
+          <button class="tab-btn active" data-tab="rc_db">1. DB, Schema &amp; halfvec (Mẫu KB-122)</button>
+          <button class="tab-btn" data-tab="rc_lambda">2. Handler &amp; IoC (Mẫu KB-123)</button>
+          <button class="tab-btn" data-tab="rc_ai">3. @Retry AI &amp; Secret Config</button>
+          <button class="tab-btn" data-tab="rc_infra">4. Queue &amp; AWS CDK Stack</button>
+        </div>
+
+        <!-- TAB 1: REAL DB, SCHEMA & HALFVEC -->
+        <div class="tab-panel active" id="rc_db">
+          <h4>Thật #1 — <code>prisma/schema.prisma</code>: Khóa tự nhiên <code>Market.code</code> &amp; cột <code>Unsupported("halfvec")</code></h4>
+          <div class="flow-strip"><span>Cấu trúc gốc:</span> <span class="flow-pill">prisma/schema.prisma</span> → sinh types cho <strong>Prisma Client</strong> → dùng ở <span class="flow-pill">src/data/rds/repositories/*</span></div>
+          <p>Học 2 điểm từ code thật: (a) Các bảng nối về <code>Market</code> qua cột chuỗi <code>code</code> (ví dụ <code>'VN'</code>, <code>'TH'</code>), (b) Cột vector dùng <code>Unsupported("halfvec")</code> vì Prisma chưa hỗ trợ trực tiếp kiểu vector Postgres.</p>
+          <pre>// File: kb-100-wt/prisma/schema.prisma (dòng 164-187)
+/// Lookup table of FWD operating markets/countries (seeded from
+/// `src/core/enums/fwd-market-country.enum.ts`). `code` is the natural key -
+/// other tables reference a market via FK on this column.
+model Market {
+  code                       String @id @map("code")
+  name                       String @map("name")
+  // Semantic parent/child chunking defaults for documents in this market.
+  parentChunkSize            Int?   @map("parent_chunk_size")
+  parentChunkOverlap         Int?   @map("parent_chunk_overlap")
+  childChunkSize             Int?   @map("child_chunk_size")
+  childChunkOverlap          Int?   @map("child_chunk_overlap")
+  semanticBreakpointPercentile Int? @map("semantic_breakpoint_percentile")
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+  @@map("market")
+}
+
+// File: kb-100-wt/prisma/schema.prisma (dòng 1009-1033)
+model ChunkEmbedding {
+  embeddingSetId String                          @map("embedding_set_id")
+  chunkId        String                          @map("chunk_id")
+  model          String                          @map("model")
+  dims           Int                             @map("dims")
+  /// Untyped-width `halfvec`; each per-model HNSW index casts to its width.
+  dense          Unsupported("halfvec")
+  sparse         Unsupported("sparsevec(16777216)")?
+  sparseModel    String?                         @map("sparse_model")
+  contentHash    String                          @map("content_hash")
+  createdAt      DateTime                        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime                        @updatedAt @map("updated_at") @db.Timestamptz
+
+  embeddingSet EmbeddingSet  @relation(fields: [embeddingSetId, model, dims], references: [id, model, dims], onDelete: Cascade, map: "chunk_embedding_...")
+  chunk        DocumentChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@id([embeddingSetId, chunkId])
+  @@index([chunkId])
+  @@map("chunk_embedding")
+}</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế từng dòng quan trọng</div>
+            <ol>
+              <li><strong>Dòng <code>code String @id @map("code")</code>:</strong> Repo không tạo UUID giả cho Market; bảng mới ở <code>KB-122</code> nối thẳng vào <code>market("code")</code>.</li>
+              <li><strong>Dòng <code>dense Unsupported("halfvec")</code>:</strong> Vì Prisma chưa có kiểu <code>halfvec</code> tích hợp sẵn, khai báo <code>Unsupported(...)</code> giúp <code>prisma generate</code> vẫn chạy bình thường, còn việc ghi/đọc vector sẽ làm qua Raw SQL ở Repository.</li>
+              <li><strong>Dòng <code>@db.Timestamptz</code>:</strong> Chuẩn ngày giờ có múi giờ thống nhất ở các bảng mới trong schema.</li>
+            </ol>
+          </div>
+
+          <h4>Thật #2 — <code>prisma/migrations/20260828000000_add_use_cases/migration.sql</code>: Khuôn SQL tạo bảng nối Market</h4>
+          <div class="flow-strip"><span>Chạy khi deploy/CI:</span> <span class="flow-pill">prisma migrate deploy</span> → tạo bảng trên <strong>RDS Postgres</strong> → kiểm tra qua <span class="flow-pill">migration-manifest.ts</span></div>
+          <p>Đây là khuôn migration chuẩn của team: tạo Enum → tạo Table + PK → tạo Index → gắn khóa ngoại nối vào <code>"market"("code") ON DELETE RESTRICT ON UPDATE CASCADE</code>.</p>
+          <pre>-- File: kb-100-wt/prisma/migrations/20260828000000_add_use_cases/migration.sql (dòng 1-24)
+-- CreateEnum
+CREATE TYPE "use_case_status" AS ENUM ('INCOMPLETE', 'READY');
+
+-- CreateTable
+CREATE TABLE "use_cases" (
+    "id" TEXT NOT NULL,
+    "market_code" TEXT NOT NULL,
+    "app_id" TEXT NOT NULL,
+    "audience" TEXT NOT NULL,
+    "objective" TEXT NOT NULL,
+    "knowledge_focus" TEXT NOT NULL,
+    "status" "use_case_status" NOT NULL DEFAULT 'INCOMPLETE',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "use_cases_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "use_cases_market_code_app_id_idx" ON "use_cases"("market_code", "app_id");
+
+-- AddForeignKey
+ALTER TABLE "use_cases" ADD CONSTRAINT "use_cases_market_code_fkey"
+  FOREIGN KEY ("market_code") REFERENCES "market"("code") ON DELETE RESTRICT ON UPDATE CASCADE;</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế từng dòng quan trọng</div>
+            <ol>
+              <li><strong>Thứ tự 4 khối SQL cố định:</strong> <code>CREATE TYPE</code> (Enum) luôn đứng trên <code>CREATE TABLE</code>, sau đó mới tới <code>CREATE INDEX</code> và <code>ALTER TABLE ... ADD CONSTRAINT</code>.</li>
+              <li><strong><code>ON DELETE RESTRICT</code>:</strong> Ngăn chặn việc xóa nhầm 1 Market khi vẫn còn dữ liệu nghiệp vụ tham chiếu tới nó.</li>
+            </ol>
+          </div>
+
+          <h4>Thật #3 — <code>src/data/rds/repositories/chunk-embedding.repository.ts</code>: Khuôn ghi <code>halfvec</code> &amp; Transaction</h4>
+          <div class="flow-strip"><span>Ai gọi?</span> <span class="flow-pill">Service (doc-pipeline)</span> → <span class="flow-pill">ChunkEmbeddingRepository</span> → <span class="flow-pill">PrismaService → Postgres</span></div>
+          <p>Khi cần ghi vector <code>halfvec</code> ở <code>KB-122</code>, hãy nhìn đúng 2 chi tiết vàng ở đây: (1) biến mảng số thành chuỗi <code>`[${write.dense.join(',')}]`</code> rồi cast <code>${dense}::halfvec</code> để chỉ tốn 1 bind parameter, và (2) cho phép truyền <code>db: Prisma.TransactionClient = this.prismaService.client</code> để ghép chung transaction.</p>
+          <pre>// File: kb-100-wt/src/data/rds/repositories/chunk-embedding.repository.ts (dòng 47-107)
+@injectable()
+export class ChunkEmbeddingRepository {
+  constructor(
+    @inject(PrismaService) private readonly prismaService: PrismaService
+  ) {}
+
+  async ensureEmbeddingSet(args: {
+    chunkVersionId: string
+    model: string
+    dims: number
+    actor: string
+  }): Promise&lt;TEmbeddingSetKey&gt; {
+    const rows = await this.prismaService.client.$queryRaw&lt;TEmbeddingSetKey[]&gt;`
+      INSERT INTO "embedding_set"
+        ("id", "chunk_version_id", "model", "dims", "status", "created_by", "updated_by")
+      VALUES (${randomUUID()}, ${args.chunkVersionId}, ${args.model}, ${args.dims},
+        'PROCESSING'::"document_status", ${args.actor}, ${args.actor})
+      ON CONFLICT ("chunk_version_id", "model") DO UPDATE
+        SET "status" = CASE
+              WHEN "embedding_set"."status" = 'FAILED'::"document_status"
+                THEN 'PROCESSING'::"document_status"
+              ELSE "embedding_set"."status"
+            END,
+            "updated_at" = CASE
+              WHEN "embedding_set"."status" = 'FAILED'::"document_status"
+                THEN now()
+              ELSE "embedding_set"."updated_at"
+            END
+      RETURNING "id", "model", "dims"
+    `
+    return rows[0]
+  }
+
+  async upsertChunkEmbedding(
+    write: TChunkEmbeddingWrite,
+    db: Prisma.TransactionClient = this.prismaService.client
+  ): Promise&lt;void&gt; {
+    const { embeddingSet } = write
+    // halfvec/sparsevec accept their text literals, which keeps each vector to
+    // one bind parameter regardless of width.
+    const dense = `[${write.dense.join(',')}]`
+    await db.$executeRaw`
+      INSERT INTO "chunk_embedding"
+        ("embedding_set_id", "chunk_id", "model", "dims", "dense",
+         "sparse", "sparse_model", "content_hash")
+      VALUES (${embeddingSet.id}, ${write.chunkId}, ${embeddingSet.model}, ${embeddingSet.dims},
+        ${dense}::halfvec, ${write.sparse}::sparsevec, ${write.sparseModel},
+        ${write.contentHash})
+      ON CONFLICT ("embedding_set_id", "chunk_id") DO UPDATE
+        SET "dense"        = EXCLUDED."dense",
+            "sparse"       = EXCLUDED."sparse",
+            "sparse_model" = EXCLUDED."sparse_model",
+            "content_hash" = EXCLUDED."content_hash",
+            "updated_at"   = now()
+    `
+  }
+}</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế từng bước bên trong 2 hàm này</div>
+            <ol>
+              <li><strong>Tại sao dùng <code>ON CONFLICT ... CASE WHEN FAILED</code> ở <code>ensureEmbeddingSet</code>?</strong> Nhiều chunk chạy song song cùng tạo 1 set: nếu set đang <code>FAILED</code> (chạy lại retry) thì mở về <code>PROCESSING</code>, còn nếu đã có sẵn thì giữ nguyên <code>id</code> và <code>dims</code> không ghi đè bậy.</li>
+              <li><strong>Tại sao ép <code>const dense = `[${write.dense.join(',')}]`</code> rồi <code>${dense}::halfvec</code>?</strong> Vector dài 1536 số, nếu truyền rời từng số sẽ tràn giới hạn bind parameter của Postgres; gộp thành 1 chuỗi text literal giúp chỉ tốn đúng 1 tham số <code>$1</code> siêu an toàn chống SQL injection.</li>
+              <li><strong>Tại sao hàm <code>upsertChunkEmbedding</code> nhận thêm <code>db: Prisma.TransactionClient = this.prismaService.client</code>?</strong> Nếu caller gọi lẻ thì nó dùng <code>prismaService.client</code>; nếu caller đang nằm trong <code>$transaction(async (tx) =&gt; ...)</code> thì truyền <code>tx</code> vào để rollback đồng bộ khi có lỗi!</li>
+            </ol>
+          </div>
+
+          <h4>Thật #4 — <code>src/data/rds/ioc-module.ts</code>: Nơi đăng ký Postgres Repository (cẩn thận nhầm <code>db/ioc-module.ts</code>)</h4>
+          <div class="flow-strip"><span>Được nạp bởi:</span> <span class="flow-pill">ioc.container.ts</span> ← lấy class từ <span class="flow-pill">@data/rds/repositories</span></div>
+          <p>Mọi Repository mới của Postgres bắt buộc import từ <code>@data/rds/repositories</code> và gọi <code>bind(...).toSelf()</code> ngay tại file này.</p>
+          <pre>// File: kb-100-wt/src/data/rds/ioc-module.ts (dòng 1-36)
+import { createIocContainerModule } from '@core/ioc'
+import {
+  BusinessUnitRepository,
+  ChunkEmbeddingRepository,
+  DocumentChangeOutboxRepository,
+  DocumentChunkRepository,
+  DocumentChunkVersionRepository,
+  DocumentMetadataFieldRepository,
+  DocumentRepository,
+  DocumentSearchRepository,
+  DocumentSourceFingerprintRepository,
+  DocumentSyncRepository,
+  DocumentVersionRepository,
+  KbUserRepository,
+  KnowledgeBaseRepository,
+  MarketAppRepository,
+  UseCaseRepository,
+} from '@data/rds/repositories'
+
+export const rdsIocModule = createIocContainerModule((bind) =&gt; {
+  bind(BusinessUnitRepository).toSelf()
+  bind(ChunkEmbeddingRepository).toSelf()
+  bind(DocumentChangeOutboxRepository).toSelf()
+  bind(DocumentChunkRepository).toSelf()
+  bind(DocumentChunkVersionRepository).toSelf()
+  bind(DocumentRepository).toSelf()
+  bind(DocumentSearchRepository).toSelf()
+  bind(DocumentSyncRepository).toSelf()
+  bind(DocumentSourceFingerprintRepository).toSelf()
+  bind(DocumentVersionRepository).toSelf()
+  bind(DocumentMetadataFieldRepository).toSelf()
+  bind(KbUserRepository).toSelf()
+  bind(KnowledgeBaseRepository).toSelf()
+  bind(MarketAppRepository).toSelf()
+  bind(UseCaseRepository).toSelf()
+})</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế</div>
+            <ol>
+              <li><strong><code>.toSelf()</code> nghĩa là gì?</strong> Khi service khác yêu cầu <code>@inject(ChunkEmbeddingRepository)</code>, InversifyJS tự khởi tạo đúng class <code>ChunkEmbeddingRepository</code> đó (và tự lấy <code>PrismaService</code> từ <code>externalIocModule</code> truyền vào constructor của nó).</li>
+              <li><strong>Cảnh báo nhầm đường:</strong> Repo còn có file <code>src/data/db/ioc-module.ts</code> (<code>dbIocModule</code>) nhưng đó là của DynamoDB cũ, không phải Postgres!</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 2: REAL LAMBDA ENTRYPOINT & IOC -->
+        <div class="tab-panel" id="rc_lambda">
+          <h4>Thật #5 — <code>src/app/doc-pipeline/index.handler.ts</code>: Entrypoint chuẩn của Lambda SQS &amp; S3</h4>
+          <div class="flow-strip"><span>Ai gọi?</span> <span class="flow-pill">AWS Lambda Runtime</span> → <span class="flow-pill">index.handler.ts</span> → <span class="flow-pill">iocContainer.getNamed(...)</span> → <span class="flow-pill">Processor.process()</span></div>
+          <p>Xem đúng thứ tự khởi động thật của team: dòng 2 là <code>import 'reflect-metadata'</code>, vào handler gọi <code>await ensureDbInitialized()</code> trước khi đụng tới DB, tách tên queue từ ARN rồi dùng <code>iocContainer.getNamed(...)</code> bốc đúng Processor.</p>
+          <pre>// File: kb-100-wt/src/app/doc-pipeline/index.handler.ts (dòng 1-39)
+import { S3Event, SQSEvent } from 'aws-lambda'
+import 'reflect-metadata'
+
+import { S3EventProcessor } from '@app/doc-pipeline/s3-processor'
+import { SqsQueueEventProcessor } from '@app/doc-pipeline/sqs-processor'
+import { logger } from '@core/logger'
+import { ensureDbInitialized } from '@external/aws/rds'
+import { extractQueueNameFromEventSourceArn } from '@external/aws/sqs'
+
+import { iocContainer } from './ioc.container'
+
+export const sqsHandler = async (event: SQSEvent) =&gt; {
+  await ensureDbInitialized()
+  for (const record of event.Records) {
+    const queueName = extractQueueNameFromEventSourceArn(record.eventSourceARN)
+    logger.debug(`Processing message ${record.messageId}: ${queueName}`)
+    const processor = iocContainer.getNamed&lt;SqsQueueEventProcessor&gt;(
+      SqsQueueEventProcessor,
+      queueName
+    )
+    await processor.process(record)
+  }
+  return true
+}
+
+export const s3Handler = async (event: S3Event) =&gt; {
+  await ensureDbInitialized()
+  for (const record of event.Records) {
+    const bucket = record.s3.bucket.name
+    const key = decodeURIComponent(record.s3.object.key.replace(/\+/g, ' '))
+    logger.debug(`Processing file: ${key} in bucket: ${bucket}`)
+    const processor = iocContainer.getNamed&lt;S3EventProcessor&gt;(
+      S3EventProcessor,
+      bucket
+    )
+    await processor.process(record)
+  }
+  return true
+}</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã luồng chạy từ dòng 1 đến dòng 39</div>
+            <ol>
+              <li><strong>Dòng 2 (<code>import 'reflect-metadata'</code>):</strong> Bắt buộc đặt trước <code>./ioc.container</code>; nếu đặt sau hoặc quên, decorator <code>@inject(...)</code> mất thông tin kiểu và nổ lỗi ngay lúc cold-start.</li>
+              <li><strong>Dòng 13 (<code>await ensureDbInitialized()</code>):</strong> Lấy credentials RDS từ AWS Secrets Manager để khởi tạo connection URL cho Prisma trước khi xử lý bất kỳ message nào.</li>
+              <li><strong>Dòng 15–21 (<code>extractQueueName...</code> → <code>getNamed</code>):</strong> 1 Lambda phục vụ nhiều queue, nên phải bóc tên queue từ ARN rồi nhờ IoC tìm đúng class Processor gắn nhãn tên queue đó.</li>
+              <li><strong>Dòng 29 (<code>replace(/\+/g, ' ')</code>):</strong> AWS S3 Event mã hóa khoảng trắng trong tên file thành dấu <code>+</code>, nên phải đổi về dấu cách rồi mới <code>decodeURIComponent</code> kẻo đọc file S3 báo 404 Not Found.</li>
+            </ol>
+          </div>
+
+          <h4>Thật #6 — <code>src/app/doc-pipeline/ioc.container.ts</code>: Nạp đủ 5 module IoC</h4>
+          <div class="flow-strip"><span>Nạp vào bởi:</span> <span class="flow-pill">index.handler.ts</span> ← gom <strong>5 kho IoC</strong> thành 1 <span class="flow-pill">iocContainer</span></div>
+          <p>Lambda nào đụng tới Postgres + SQS + LiteLLM + Config đều nạp đúng bộ 5 module này (bỏ bớt <code>rdsIocModule</code> hoặc <code>coreIocModule</code> là cold-start nổ lỗi thiếu dependency ngay).</p>
+          <pre>// File: kb-100-wt/src/app/doc-pipeline/ioc.container.ts (dòng 1-19)
+import { iocModule } from '@app/doc-pipeline/ioc.module'
+import { createIocContainer } from '@core/ioc'
+import { coreIocModule } from '@core/module'
+import { dbIocModule } from '@data/db/ioc-module'
+import { rdsIocModule } from '@data/rds/ioc-module'
+import { externalIocModule } from '@external/ioc-module'
+
+const iocContainer = createIocContainer()
+
+iocContainer.load(
+  iocModule,
+  dbIocModule,
+  rdsIocModule,
+  externalIocModule,
+  coreIocModule
+)
+
+export { iocContainer }</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Mỗi kho trong 5 kho chịu trách nhiệm gì?</div>
+            <ol>
+              <li><code>iocModule</code>: Các Service + Processor riêng của app này (<code>doc-pipeline</code> hoặc <code>ontology-builder</code>).</li>
+              <li><code>rdsIocModule</code> / <code>dbIocModule</code>: Kho Repository truy cập Postgres / DynamoDB.</li>
+              <li><code>externalIocModule</code> / <code>coreIocModule</code>: Kết nối bên ngoài (<code>PrismaService</code>, <code>LitellmService</code>) và Config dùng chung (<code>KbDocPipelineConfigService</code>).</li>
+            </ol>
+          </div>
+
+          <h4>Thật #7 — <code>src/app/alerts/ioc.module.ts</code> &amp; <code>services/dedup/index.ts</code>: Mẫu Module &amp; Barrel Export gọn</h4>
+          <div class="flow-strip"><span>Cổng xuất chuẩn:</span> <span class="flow-pill">services/dedup/*.ts</span> → gom ra <span class="flow-pill">index.ts</span> → bên ngoài chỉ import cổng này</div>
+          <p>Một Lambda nhỏ chỉ cần vài dòng đăng ký như <code>alerts/ioc.module.ts</code>; còn mọi thư mục service con đều xuất cổng qua file <code>index.ts</code> như <code>dedup/index.ts</code>.</p>
+          <pre>// File: kb-100-wt/src/app/alerts/ioc.module.ts (dòng 1-11)
+import { IocModuleBindFunction, createIocContainerModule } from '@core/ioc'
+
+import { DlqAlarmService } from './dlq-alarm.service'
+import { LogEventService } from './log-event.service'
+
+export const iocModule = createIocContainerModule(
+  (bind: IocModuleBindFunction) =&gt; {
+    bind(DlqAlarmService).toSelf()
+    bind(LogEventService).toSelf()
+  }
+)
+
+// File: kb-100-wt/src/app/doc-pipeline/services/dedup/index.ts (dòng 1-13)
+export { sha256Hex } from './content-hash'
+export {
+  CHUNK_DEDUP_SYSTEM_PROMPT,
+  buildChunkDedupUserMessage,
+  ChunkDedupJudgement,
+} from './chunk-dedup.prompt'
+export { ChunkDedupJudge } from './chunk-dedup-judge'
+export {
+  ChunkDedupService,
+  ChunkDedupResult,
+  ChunkDedupContext,
+} from './chunk-dedup.service'</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Tại sao phải dùng Barrel <code>index.ts</code>?</div>
+            <ol>
+              <li>Giấu chi tiết file con bên trong, tránh vòng lặp import khi chạy lệnh kiểm tra PR <code>npm run lint:circular</code>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 3: REAL AI RETRY, SECRET CONFIG & EMBEDDING -->
+        <div class="tab-panel" id="rc_ai">
+          <h4>Thật #8 — <code>src/core/module/services/kb/kb-doc-pipeline-config.service.ts</code>: Đọc Secret Manager &amp; <code>normalizeConfig</code></h4>
+          <div class="flow-strip"><span>Ai gọi?</span> <span class="flow-pill">Mọi AI Service</span> → <span class="flow-pill">KbDocPipelineConfigService</span> → <span class="flow-pill">AWS Secrets Manager (hoặc fallback local)</span></div>
+          <p>Đây chính là file bạn sửa ở <code>KB-123</code> để thêm block <code>ontology</code>. Để ý cách cache <code>this.config</code>, fallback khi <code>ENV.ENVIRONMENT === 'local'</code>, và cách dùng <code>toNumber(v, fallback)</code> + check boolean rất chặt bên trong <code>normalizeConfig</code>.</p>
+          <pre>// File: kb-100-wt/src/core/module/services/kb/kb-doc-pipeline-config.service.ts (dòng 27-65)
+@injectable()
+export class KbDocPipelineConfigService {
+  static readonly DOC_PIPELINE_CONFIG_SM_SECRET_NAME = `fwd-kb-studio/${ENV.INTEGRATING_ENVIRONMENT}/doc-pipeline/config`
+
+  @inject(SecretManagerService)
+  private secretManagerService: SecretManagerService
+
+  private config: DocPipelineConfig
+
+  async getConfig(): Promise&lt;DocPipelineConfig&gt; {
+    if (!this.config) {
+      let rawConfig: Omit&lt;DocPipelineConfig, 'dedup'&gt; &amp; { dedup?: unknown }
+      try {
+        rawConfig = await this.fetchConfigFromSecretManager()
+      } catch (e) {
+        if (ENV.ENVIRONMENT === 'local') {
+          logger.warn('Using fallback doc pipeline config for local environment')
+          rawConfig = {
+            docExtractionModel: 'local-fallback',
+            chunkEmbeddingModel: 'local-fallback',
+            semanticEmbeddingModel: 'local-fallback',
+            dedup: {
+              enabled: false,
+              topK: 5,
+              similarityThreshold: 0.9,
+              judgeModel: 'gemini-3.5-flash',
+            },
+          }
+        } else {
+          throw e
+        }
+      }
+      this.config = this.normalizeConfig(rawConfig)
+    }
+    return this.config
+  }
+
+  // Đoạn normalizeConfig(...) kiểm tra chặt kiểu dữ liệu trước khi gán mặc định:
+  private normalizeConfig(
+    rawConfig: Omit&lt;DocPipelineConfig, 'dedup'&gt; &amp; { dedup?: unknown }
+  ): DocPipelineConfig {
+    const suppliedDedup = rawConfig.dedup
+    if (
+      suppliedDedup !== undefined &amp;&amp;
+      (typeof suppliedDedup !== 'object' || suppliedDedup === null || Array.isArray(suppliedDedup))
+    ) {
+      throw new Error('Invalid doc pipeline config: dedup must be an object')
+    }
+    const rawDedup = (suppliedDedup ?? {}) as Record&lt;string, unknown&gt;
+    if (rawDedup.enabled !== undefined &amp;&amp; typeof rawDedup.enabled !== 'boolean') {
+      throw new Error('Invalid doc pipeline config: dedup.enabled must be a boolean')
+    }
+    const toNumber = (v: unknown, fallback: number) =&gt; {
+      const n = typeof v === 'string' ? Number(v) : v
+      return typeof n === 'number' &amp;&amp; Number.isFinite(n) &amp;&amp; n &gt; 0 ? n : fallback
+    }
+    return {
+      docExtractionModel: normalizeExtractionModel(rawConfig.docExtractionModel),
+      chunkEmbeddingModel: rawConfig.chunkEmbeddingModel,
+      semanticEmbeddingModel: rawConfig.semanticEmbeddingModel,
+      dedup: {
+        enabled: rawDedup.enabled ?? false,
+        topK: toNumber(rawDedup.topK, 5),
+        similarityThreshold: toNumber(rawDedup.similarityThreshold, 0.9),
+        judgeModel: (typeof rawDedup.judgeModel === 'string' &amp;&amp; rawDedup.judgeModel) || 'gemini-3.5-flash',
+      },
+    }
+  }
+}</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã cơ chế bảo vệ Config</div>
+            <ol>
+              <li><strong>Cache <code>if (!this.config)</code>:</strong> Chỉ gọi AWS Secrets Manager đúng 1 lần khi Lambda cold-start, các request sau dùng lại từ RAM cực nhanh.</li>
+              <li><strong>Nếu không phải <code>local</code> mà mất Secret → ném lỗi (<code>throw e</code>):</strong> Không bao giờ tự bịa config mặc định trên môi trường DEV/UAT/PROD; còn riêng block con (<code>dedup</code> hoặc <code>ontology</code> sau này) nếu chưa thêm trên Secret thì fallback an toàn về <code>enabled: false</code>.</li>
+              <li><strong>Hàm <code>toNumber(v, fallback)</code>:</strong> Chấp nhận cả số viết dưới dạng chuỗi <code>"0.88"</code> lẫn số thật <code>0.88</code>, nhưng nếu ra <code>NaN</code> hay <code>&lt;= 0</code> thì tự quay về giá trị an toàn.</li>
+            </ol>
+          </div>
+
+          <h4>Thật #9 — <code>src/app/doc-pipeline/services/topic-generation.service.ts</code>: Mẫu <code>@Retry</code> + <code>zodResponseFormat</code></h4>
+          <div class="flow-strip"><span>Ai gọi?</span> <span class="flow-pill">ChunkProcessor</span> → <span class="flow-pill">TopicGenerationService (@Retry)</span> → <span class="flow-pill">LitellmService.parseChatCompletion</span></div>
+          <p>Khuôn gọi AI lấy JSON chuẩn của repo: định nghĩa schema bằng <code>z.object(...)</code>, truyền qua <code>zodResponseFormat(responseFormat, 'output')</code>, và bọc <code>@Retry</code> nhồi <code>retryMessages</code> khi AI trả lỗi JSON.</p>
+          <pre>// File: kb-100-wt/src/app/doc-pipeline/services/topic-generation.service.ts (dòng 48-125)
+  @Logging('TopicGenerationService')
+  @Retry({
+    retries: MAX_RETRIES,
+    onRetry: (error) =&gt; {
+      const { response } = error as { response: string }
+      const retryParams: Pick&lt;
+        TRetryParams&lt;TRetryAdditionalParams&gt;,
+        'retryMessages'
+      &gt; = {
+        retryMessages: [
+          { role: 'assistant', content: response || 'Empty response' },
+          {
+            role: 'user',
+            content: 'Your previous response could not be parsed, make sure you return only a JSON response as indicated in the system prompt.',
+          },
+        ],
+      }
+      return retryParams
+    },
+  })
+  async generateTopic(
+    content: string,
+    extension: string,
+    modelConfig: KbPipelineConfiguration | undefined,
+    { retryMessages }: TRetryParams&lt;TRetryAdditionalParams&gt;
+  ): Promise&lt;string&gt; {
+    // ... dựng messages system + user ...
+    if (retryMessages) {
+      messages.push(...retryMessages)
+    }
+    const responseFormat = z.object({
+      topic: z.string(),
+    })
+    type TypedResponseFormat = z.infer&lt;typeof responseFormat&gt;
+
+    const secretConfig = await this.kbDocPipelineConfigService.getConfig()
+    const parsedResult =
+      await this.litellmService.parseChatCompletion&lt;TypedResponseFormat&gt;({
+        model: resolveChunkingChatModel(
+          modelConfig?.topicGenerationModel,
+          secretConfig.docExtractionModel,
+          ENV.DOC_EXTRACTION_MODEL
+        ),
+        messages,
+        response_format: zodResponseFormat(responseFormat, 'output'),
+      })
+    // ...
+  }</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Vòng lặp tự sửa lỗi của <code>@Retry</code> chạy như thế nào?</div>
+            <ol>
+              <li>Lần 1: <code>retryMessages</code> là <code>undefined</code> → gửi <code>messages</code> + ép cấu trúc qua <code>zodResponseFormat</code> lên LiteLLM.</li>
+              <li>Nếu AI trả chuỗi không parse được JSON → ném lỗi kèm <code>error.response</code> → <code>onRetry</code> bắt lấy và tạo 2 câu hội thoại mới: câu sai của AI (<code>assistant</code>) + câu nhắc sửa (<code>user</code>).</li>
+              <li>Lần 2: <code>@Retry</code> tự động gọi lại <code>generateTopic</code> kèm <code>retryMessages</code> → dòng <code>if (retryMessages) messages.push(...)</code> nối đuôi lịch sử sửa lỗi để AI sửa đúng ngay!</li>
+            </ol>
+          </div>
+
+          <h4>Thật #10 — <code>src/app/doc-pipeline/services/kb-chunk-embedding.service.ts</code>: Bỏ Parent Chunk &amp; Tạo Vector</h4>
+          <div class="flow-strip"><span>Ai gọi?</span> <span class="flow-pill">ChunkProcessor</span> → <span class="flow-pill">KbChunkEmbeddingService</span> → <span class="flow-pill">LitellmService.createEmbeddings</span></div>
+          <p>Hàm thật cho thấy cách dùng <code>isParentChunk(documentChunk)</code> để không xử lý nhầm chunk cha, và cách gọi <code>this.litellmService.createEmbeddings</code> kèm <code>PGVECTOR_SUPPORTED_DIMENSION</code> + <code>enableFallback: true</code>.</p>
+          <pre>// File: kb-100-wt/src/app/doc-pipeline/services/kb-chunk-embedding.service.ts (dòng 64-110)
+  @Logging('API KbChunkEmbeddingService')
+  async getChunkEmbeddings(
+    documentChunk: KbDocumentChunk,
+    embeddingMetadata: TEmbeddingMetadata,
+    kbPipelineConfig?: KbPipelineConfiguration
+  ) {
+    if (!documentChunk.content) return []
+
+    // Semantic parent chunks are generation context reached through a child's
+    // `parentChunkId`, never a search candidate.
+    if (isParentChunk(documentChunk)) return []
+
+    const embeddingModel = await this.resolveEmbeddingModel(kbPipelineConfig)
+
+    const { data } = await this.litellmService.createEmbeddings({
+      input: documentChunk.content,
+      model: embeddingModel,
+      dimensions: PGVECTOR_SUPPORTED_DIMENSION,
+      enableFallback: true,
+    })
+    const embedding = data[0]?.embedding || []
+    this.assertUsableEmbedding(embedding, embeddingModel, documentChunk.id)
+    return embedding
+  }</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã từng kiểm tra an toàn trước &amp; sau khi Embed</div>
+            <ol>
+              <li><strong><code>if (isParentChunk(documentChunk)) return []</code>:</strong> Chunk cha chỉ để lấy ngữ cảnh rộng khi trả lời; nếu đem embed luôn thì tốn tiền gấp đôi và làm nhiễu kết quả search. (Tương tự ở <code>KB-123</code> ta lọc bỏ parent chunk trước khi sample).</li>
+              <li><strong><code>dimensions: PGVECTOR_SUPPORTED_DIMENSION</code>:</strong> Một số model gốc trả vector 3072 chiều nhưng DB khóa 1536 chiều → truyền tham số <code>dimensions</code> để ép cắt đúng kích thước ngay từ API.</li>
+              <li><strong><code>this.assertUsableEmbedding(...)</code>:</strong> Chặn vector rỗng hoặc chứa <code>NaN</code> trước khi lưu xuống Postgres.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 4: REAL QUEUES & AWS CDK INFRA -->
+        <div class="tab-panel" id="rc_infra">
+          <h4>Thật #11 — Cặp khai báo Queue + Tự động quét CDK (<code>kb-chunk.queue.ts</code> &amp; <code>sqs-stack/index.ts</code>)</h4>
+          <div class="flow-strip"><span>Chạy khi CDK synth/deploy:</span> <span class="flow-pill">sqs-stack/index.ts</span> tự quét <span class="flow-pill">**/*.queue.ts</span> ← đọc tên từ <span class="flow-pill">@data/queue/queues</span></div>
+          <p>Đây là cơ chế tự động hóa hạ tầng của repo: bạn chỉ tạo 2 file ngắn cho Queue mới, <code>SqsQueueStack</code> tự dùng <code>loadModules</code> quét glob <code>**/*.queue.ts</code> để dựng Queue + gắn <code>common-dlq</code> + timeout <code>900s</code>.</p>
+          <pre>// File A: kb-100-wt/src/data/queue/queues/kb-chunk.queue.ts (dòng 1-11)
+import { SqsQueue } from '@data/queue/sqs-queue'
+
+export class KbChunkQueue extends SqsQueue {
+  static readonly name = 'kb-chunk'
+}
+
+// File B: kb-100-wt/src/infra/backend-stack/sqs-stack/sqs/kb-chunk.queue.ts (dòng 1-9)
+import { QueueProps } from 'aws-cdk-lib/aws-sqs'
+import { KbChunkQueue } from '@data/queue/queues'
+
+const queueConfig: QueueProps = {
+  queueName: KbChunkQueue.name,
+}
+export default queueConfig
+
+// File C: kb-100-wt/src/infra/backend-stack/sqs-stack/index.ts (dòng 23-54)
+  static QueuesConfig() {
+    return loadModules&lt;QueueProps&gt;(__dirname, '**/*.queue.ts')
+  }
+
+  private async createQueues() {
+    const queues = SqsQueueStack.QueuesConfig()
+    if (!queues || queues.length === 0) return
+    queues.map((queue) =&gt; {
+      if (!queue.queueName) throw new Error('Queue name is required')
+      const queueName = formatInfraResourceName(queue.queueName)
+      const sqsQueue = new Queue(
+        this.scope,
+        formatLogicalId(`${queueName}-sqs-queue`),
+        {
+          ...queue,
+          queueName,
+          deadLetterQueue: {
+            queue: this.commonDlq,
+            maxReceiveCount: SQS_MAX_RECEIVE_COUNT,
+          },
+          visibilityTimeout: Duration.seconds(900),
+        }
+      )
+      this.queues[queue.queueName] = sqsQueue
+    })
+  }</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã phép màu 2 file tự khớp nhau</div>
+            <ol>
+              <li>File A định nghĩa tên gốc <code>'kb-chunk'</code> để code App lẫn Infra nhập chung 1 hằng số.</li>
+              <li>File B nằm trong <code>sqs-stack/sqs/</code> nên hàm <code>loadModules('**/*.queue.ts')</code> ở File C tự động phát hiện, ghép prefix môi trường (<code>formatInfraResourceName</code>), gắn sẵn DLQ (<code>commonDlq</code>) và đặt thời gian ẩn tin nhắn 900 giây khớp với timeout của Lambda.</li>
+              <li><code>this.queues[queue.queueName] = sqsQueue</code>: lưu bằng <strong>tên gốc</strong> để bên <code>doc-pipeline.stack.ts</code> lấy ra nối vào Lambda!</li>
+            </ol>
+          </div>
+
+          <h4>Thật #12 — <code>src/infra/backend-stack/doc-pipeline-stack/doc-pipeline.stack.ts</code>: Khuôn Role, Lambda &amp; SQS Trigger</h4>
+          <div class="flow-strip"><span>Chạy khi CDK synth/deploy:</span> <span class="flow-pill">DocPipelineStack</span> nối <span class="flow-pill">sqsStack.queues</span> + <span class="flow-pill">smSecrets</span> + <span class="flow-pill">build/app/.../index.handler.js</span></div>
+          <p>Chú ý 3 điểm thật từ CDK: (1) cấp quyền đọc Secret qua <code>smSecrets</code>, (2) trỏ <code>entry</code> vào file JS đã compile trong <code>build/app/...</code>, và (3) gắn <code>batchSize: 1</code> + <code>maxConcurrency</code> để 1 tin nhắn lỗi không kéo cả lô vào DLQ.</p>
+          <pre>// File: kb-100-wt/src/infra/backend-stack/doc-pipeline-stack/doc-pipeline.stack.ts
+// 1) Cấp quyền Secrets cho Lambda Role:
+smSecrets: [
+  CommonStack.SECRET_MANAGER_DEFAULT_RESOURCES,
+  KbDocPipelineConfigService.DOC_PIPELINE_CONFIG_SM_SECRET_NAME,
+  DocumentIntelligenceConfigService.DOCUMENT_INTELLIGENCE_CONFIG_SM_SECRET_NAME,
+  LitellmService.FWD_LITELLM_API_KEY_MAPPING.default,
+  PineconeConfigService.PINECONE_CONFIG_SM_SECRET_NAME,
+  VisionOcrConfigService.VISION_OCR_CONFIG_SM_SECRET_NAME,
+],
+
+// 2) Tạo NodejsFunction cho SQS Worker:
+this.queueWatcherLambda = new NodejsFunction(
+  this.scope,
+  'DocPipelineSqsWatcher',
+  {
+    functionName: formatInfraResourceName(
+      MONITORED_WORKER_LAMBDA_NAMES.SQS_KB_DOC_PIPELINE
+    ),
+    runtime: Runtime.NODEJS_22_X,
+    architecture: Architecture.X86_64,
+    role: this.lambdaRole,
+    handler: 'sqsHandler',
+    memorySize: 10240,
+    timeout: Duration.seconds(900),
+    ephemeralStorageSize: Size.gibibytes(2),
+    entry: join(__dirname, '../../../../build/app/doc-pipeline/index.handler.js'),
+    bundling: { externalModules: ['sharp'] },
+    layers: [this.graphicsMagickLayer, this.ghostScriptLayer, this.sharpLayer],
+    ...(this.commonStack.vpcConfig ?? {}),
+    environment: { ...ENV },
+  }
+)
+
+// 3) Gắn Queue trigger với batchSize: 1 (dòng 255-284):
+const MAX_CONCURRENCY_BY_QUEUE: Record&lt;string, number&gt; = {
+  [KbDocumentQueue.name]: 2,
+}
+const DEFAULT_MAX_CONCURRENCY = 10
+
+// One message per invocation so a single slow/poison item can't drag
+// its batch-mates into the DLQ
+this.queueWatcherLambda.addEventSource(
+  new SqsEventSource(queue, {
+    batchSize: 1,
+    maxConcurrency: MAX_CONCURRENCY_BY_QUEUE[queueName] ?? DEFAULT_MAX_CONCURRENCY,
+  })
+)</pre>
+          <div class="code-guide">
+            <div class="code-guide-title">Giải mã 3 quyết định thiết kế hạ tầng quan trọng nhất</div>
+            <ol>
+              <li><strong>Tại sao phải <code>npm run build</code> trước khi deploy CDK?</strong> Vì thuộc tính <code>entry</code> đọc file JavaScript đã compile tại <code>build/app/.../index.handler.js</code>, không đọc thẳng <code>.ts</code>.</li>
+              <li><strong>Tại sao <code>batchSize: 1</code>?</strong> Nếu gộp 10 tin nhắn vào 1 lần chạy Lambda, chỉ cần tin nhắn thứ 9 bị lỗi hoặc quá 900s là cả 10 tin nhắn đều bị đánh lỗi kéo nhau vào DLQ; tách thành <code>1</code> giúp tin nhắn lỗi cô lập 1 mình.</li>
+              <li><strong>Tại sao cần <code>maxConcurrency</code>?</strong> Giới hạn số Lambda chạy song song (ví dụ 2 hoặc 10) để không làm nghẽn kết nối RDS Postgres hoặc đụng giới hạn RPM của LiteLLM.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="diagramModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div id="modalTitle">Phóng to sơ đồ</div>
+      <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Đóng hộp thoại">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <span>Đóng (Esc)</span>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  const THEME_KEY = 'kb_ontology_blueprint_theme';
+  const rootEl = document.documentElement;
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const themeLabel = document.getElementById('themeLabel');
+  const themeIcon = document.getElementById('themeIcon');
+  const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  const MOON_SVG = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+
+  function applyTheme(theme) {
+    const isLight = theme === 'light';
+    if (isLight) rootEl.setAttribute('data-theme', 'light');
+    else rootEl.removeAttribute('data-theme');
+    if (themeBtn) themeBtn.setAttribute('aria-pressed', String(isLight));
+    if (themeLabel) themeLabel.textContent = isLight ? 'Chế độ Tối' : 'Chế độ Sáng';
+    if (themeIcon) themeIcon.innerHTML = isLight ? MOON_SVG : SUN_SVG;
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  themeBtn?.addEventListener('click', () => {
+    const next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // Copy buttons for <pre>
+  const COPY_ICON = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+  const CHECK_ICON = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  document.querySelectorAll('pre').forEach(pre => {
+    if (pre.parentElement?.classList.contains('pre-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'pre-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.innerHTML = COPY_ICON + '<span>Sao chép</span>';
+    btn.addEventListener('click', async () => {
+      const text = pre.textContent || '';
+      try { await navigator.clipboard.writeText(text); } catch {}
+      btn.classList.add('copied');
+      btn.innerHTML = CHECK_ICON + '<span>Đã chép</span>';
+      setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = COPY_ICON + '<span>Sao chép</span>'; }, 1600);
+    });
+    wrap.appendChild(btn);
+  });
+
+  // SVG toolbar + zoom modal
+  const modal = document.getElementById('diagramModal');
+  const modalBody = document.getElementById('modalBody');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  let lastFocusedEl = null;
+
+  function openDiagramModal(svgEl, titleText, triggerEl) {
+    if (!modal || !modalBody || !svgEl) return;
+    lastFocusedEl = triggerEl || document.activeElement;
+    modalBody.innerHTML = '';
+    modalBody.appendChild(svgEl.cloneNode(true));
+    if (modalTitle) modalTitle.textContent = titleText || 'Phóng to sơ đồ';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modalCloseBtn?.focus();
+  }
+  function closeDiagramModal() {
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    modalBody.innerHTML = '';
+    document.body.style.overflow = '';
+    lastFocusedEl?.focus();
+  }
+  document.querySelectorAll('.svg-wrap').forEach((wrap, idx) => {
+    const svg = wrap.querySelector('svg');
+    if (!svg || wrap.closest('.svg-card')) return;
+    const card = document.createElement('div');
+    card.className = 'svg-card';
+    wrap.parentNode.insertBefore(card, wrap);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'svg-toolbar';
+    const title = wrap.getAttribute('data-title') || `Sơ đồ #${idx + 1}`;
+    const cap = document.createElement('span');
+    cap.className = 'svg-cap';
+    cap.textContent = title;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zoom-btn';
+    btn.innerHTML = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Phóng to</span>';
+    btn.addEventListener('click', () => openDiagramModal(svg, title, btn));
+    toolbar.appendChild(cap);
+    toolbar.appendChild(btn);
+    card.appendChild(toolbar);
+    card.appendChild(wrap);
+  });
+  modalCloseBtn?.addEventListener('click', closeDiagramModal);
+  modal?.addEventListener('click', e => { if (e.target === modal) closeDiagramModal(); });
+
+  // Mobile Drawer
+  const sidebarNav = document.getElementById('sidebarNav');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  function setDrawerOpen(open) {
+    sidebarNav?.classList.toggle('open', open);
+    drawerBackdrop?.classList.toggle('open', open);
+  }
+  mobileMenuBtn?.addEventListener('click', () => setDrawerOpen(!sidebarNav?.classList.contains('open')));
+  drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+  document.querySelectorAll('#tocNav a').forEach(a => a.addEventListener('click', () => { if (window.innerWidth <= 960) setDrawerOpen(false); }));
+
+  // Tabs
+  document.querySelectorAll('.tabs').forEach(group => {
+    const buttons = group.querySelectorAll('.tab-btn');
+    const panelIds = Array.from(buttons).map(b => b.getAttribute('data-tab'));
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        buttons.forEach(b => b.classList.remove('active'));
+        panelIds.forEach(id => {
+          const panel = document.getElementById(id);
+          if (!panel) return;
+          panel.style.display = '';
+          panel.classList.remove('active');
+        });
+        btn.classList.add('active');
+        document.getElementById(target)?.classList.add('active');
+      });
+    });
+  });
+
+  // Search filter
+  const searchInput = document.getElementById('searchInput');
+  const searchStatus = document.getElementById('searchStatus');
+  const searchClearInline = document.getElementById('searchClearInline');
+  const searchKbdBadge = document.getElementById('searchKbdBadge');
+  const emptySearchState = document.getElementById('emptySearchState');
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
+  const cards = Array.from(document.querySelectorAll('main.content .card'));
+  const secs = Array.from(document.querySelectorAll('section.sec'));
+  let isComposing = false;
+
+  function runSearchFilter() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const hasQuery = q !== '';
+    searchClearInline?.classList.toggle('show', hasQuery);
+    if (searchKbdBadge) searchKbdBadge.style.display = hasQuery ? 'none' : '';
+    document.querySelectorAll('.chip').forEach(ch => ch.classList.toggle('active', hasQuery && (ch.getAttribute('data-q') || '').toLowerCase() === q));
+
+    if (!q) {
+      cards.forEach(c => c.classList.remove('hidden-by-search'));
+      document.querySelectorAll('.term-card').forEach(t => t.classList.remove('hidden-by-search'));
+      secs.forEach(s => s.classList.remove('hidden-by-search'));
+      document.querySelectorAll('#tocNav a').forEach(a => a.classList.remove('dimmed-by-search'));
+      document.querySelectorAll('.tab-panel').forEach(p => { p.style.display = ''; });
+      emptySearchState?.classList.remove('show');
+      if (searchStatus) searchStatus.textContent = 'Gõ để lọc nhanh toàn bộ trang';
+      onScroll();
+      return;
+    }
+
+    document.querySelectorAll('.tab-panel').forEach(p => { p.style.display = 'block'; });
+    let count = 0;
+    cards.forEach(c => {
+      const ok = (c.textContent || '').toLowerCase().includes(q);
+      c.classList.toggle('hidden-by-search', !ok);
+      if (ok) count++;
+    });
+    document.querySelectorAll('.term-card').forEach(t => {
+      const ok = (t.textContent || '').toLowerCase().includes(q);
+      const hasMatches = Array.from(t.parentElement?.children || []).some(el => el.classList.contains('term-card') && (el.textContent || '').toLowerCase().includes(q));
+      t.classList.toggle('hidden-by-search', hasMatches && !ok);
+    });
+    secs.forEach(s => {
+      const hasVisible = Array.from(s.querySelectorAll('.card')).some(c => !c.classList.contains('hidden-by-search'));
+      s.classList.toggle('hidden-by-search', !hasVisible);
+      document.querySelector(`#tocNav a[href="#${s.id}"]`)?.classList.toggle('dimmed-by-search', !hasVisible);
+    });
+    emptySearchState?.classList.toggle('show', count === 0);
+    if (searchStatus) searchStatus.textContent = count > 0 ? `Tìm thấy ${count} phần khớp "${q}"` : `Không tìm thấy "${q}"`;
+  }
+
+  searchInput?.addEventListener('compositionstart', () => { isComposing = true; });
+  searchInput?.addEventListener('compositionend', () => { isComposing = false; runSearchFilter(); });
+  searchInput?.addEventListener('input', e => { if (!isComposing && !e.isComposing) runSearchFilter(); });
+  searchClearInline?.addEventListener('click', () => { if (!searchInput) return; searchInput.value = ''; runSearchFilter(); searchInput.focus(); });
+  clearSearchBtn?.addEventListener('click', () => { if (!searchInput) return; searchInput.value = ''; runSearchFilter(); searchInput.focus(); });
+  document.querySelectorAll('.chip[data-q]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (!searchInput) return;
+      const val = chip.getAttribute('data-q') || '';
+      searchInput.value = (searchInput.value.trim().toLowerCase() === val.toLowerCase()) ? '' : val;
+      runSearchFilter();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (window.innerWidth <= 960) setDrawerOpen(true);
+      searchInput?.focus();
+      searchInput?.select();
+    } else if (e.key === 'Escape') {
+      if (modal?.classList.contains('open')) closeDiagramModal();
+      else if (sidebarNav?.classList.contains('open')) setDrawerOpen(false);
+    }
+  });
+
+  const links = Array.from(document.querySelectorAll('#tocNav a'));
+  const readProgress = document.getElementById('readProgress');
+  function onScroll() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (readProgress) {
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      readProgress.style.width = `${pct.toFixed(1)}%`;
+    }
+    let cur = secs.find(s => !s.classList.contains('hidden-by-search'))?.id;
+    for (const s of secs) {
+      if (s.classList.contains('hidden-by-search')) continue;
+      if (s.getBoundingClientRect().top <= 160) cur = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${cur}`));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Lightweight safe syntax highlighting for <pre> (runs after copy setup, preserves textContent)
+  (function highlightAllCode() {
+    const esc = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const TOKEN_RE = /(\/\/\/.*$|\/\/.*$|--\s.*$|^--.*$)|(`[^`\n]*`|'[^'\n]*'|"[^"\n]*")|(::[a-zA-Z0-9_()]+|@@?[a-zA-Z0-9_]+)|(\b(?:import|export|from|const|let|return|async|await|if|else|for|of|throw|new|class|extends|implements|interface|enum|type|model|private|readonly|public|protected|CREATE|TABLE|TYPE|ENUM|INDEX|UNIQUE|ON|CONFLICT|DO|UPDATE|SET|INSERT|INTO|VALUES|SELECT|FROM|WHERE|ORDER|BY|LIMIT|ALTER|ADD|CONSTRAINT|FOREIGN|KEY|REFERENCES|PRIMARY|RETURNING|CASE|WHEN|THEN|ELSE|END|AS|AND|IS|NOT|NULL)\b)/gm;
+    document.querySelectorAll('pre').forEach(pre => {
+      if (pre.closest('#sec-1')) return; // keep directory ASCII tree crisp in default color
+      const raw = pre.textContent || '';
+      let out = '';
+      let last = 0;
+      for (const m of raw.matchAll(TOKEN_RE)) {
+        out += esc(raw.slice(last, m.index));
+        const cls = m[1] ? 'hl-c' : m[2] ? 'hl-s' : m[3] ? 'hl-a' : 'hl-k';
+        out += `<span class="${cls}">${esc(m[0])}</span>`;
+        last = m.index + m[0].length;
+      }
+      out += esc(raw.slice(last));
+      pre.innerHTML = out;
+    });
+  })();
+
+  // Interactive 6-step code tracer in Section 5
+  const TRACE_STEPS = [
+    {
+      file: '<code>AWS SQS: dev-...-kb-ontology</code> → kích hoạt <code>OntologyBuilderSqsWatcher</code>',
+      input: 'Message body: <code>{"marketCode": "VN"}</code> (<code>batchSize: 1</code> nên mỗi lần chỉ xử lý đúng 1 market)',
+      process: 'Queue <code>kb-ontology</code> được CDK tự dựng từ file <code>src/infra/.../sqs/kb-ontology.queue.ts</code>, gắn sẵn hàng đợi lỗi <code>common-dlq</code> và timeout <code>900s</code>.',
+      output: 'AWS đánh thức Lambda <code>ontology-builder</code>, truyền vào <code>SQSEvent</code> có 1 phần tử <code>event.Records[0]</code>.'
+    },
+    {
+      file: '<code>src/app/ontology-builder/index.handler.ts</code> → <code>sqsHandler(event)</code>',
+      input: '<code>record.eventSourceARN</code> chứa tên queue thật có prefix môi trường',
+      process: 'Dòng 1 chạy <code>import "reflect-metadata"</code>. Nạp 5 kho IoC từ <code>ioc.container.ts</code>, gọi <code>ensureDbInitialized()</code> mở kết nối Postgres, tách tên queue rồi bốc đúng worker via <code>iocContainer.getNamed(SqsQueueEventProcessor, queueName)</code>.',
+      output: 'Trả về instance <code>SqsOntologyProcessor</code> đã được tự động tiêm sẵn <code>OntologyDraftService</code> bên trong.'
+    },
+    {
+      file: '<code>SqsOntologyProcessor.process()</code> → <code>OntologyDraftService.buildDraftForMarket("VN")</code>',
+      input: '<code>marketCode = "VN"</code> + đọc cache config từ AWS Secrets Manager (<code>KbDocPipelineConfigService</code>)',
+      process: 'Kiểm tra công tắc <code>cfg.ontology.enabled</code>. Nếu <code>false</code> (mặc định tắt) thì dừng ngay; nếu <code>true</code> thì lấy <code>sampleSize: 300</code>, <code>mergeThreshold: 0.88</code>, <code>draftModel</code> để chạy tiếp.',
+      output: 'Bắt đầu vào dây chuyền 4 bước AI.'
+    },
+    {
+      file: '<code>sampleChunks("VN", 300)</code> → vòng lặp gọi <code>proposeBatch(batch, model)</code>',
+      input: '300 chunk con của market <code>VN</code> chia đều theo từng document (<code>stratified</code>), đã bỏ parent chunk via <code>isParentChunk</code> (<code>@data/rds/utils</code>) &amp; bỏ <code>duplicateId != null</code>',
+      process: 'Chia 15 lô (20 đoạn/lô) gọi LiteLLM kèm <code>zodResponseFormat</code>. Nếu AI trả JSON lỗi, <code>@Retry</code> tự gửi lại câu sai kèm lời nhắc tối đa 3 lần như <code>TopicGenerationService</code>.',
+      output: 'Danh sách thô ví dụ: <code>"cooling-off period"</code> (lô 1), <code>"free-look"</code> (lô 4), <code>"Policy Lapse"</code> (lô 7)...'
+    },
+    {
+      file: '<code>OntologyDraftService.mergeConcepts(proposed, cfg.ontology, embeddingModel)</code>',
+      input: 'Danh sách concept thô từ 15 lô đề xuất',
+      process: 'Gọi <code>litellmService.createEmbeddings</code> (dùng <code>semanticEmbeddingModel || chunkEmbeddingModel</code>, <code>PGVECTOR_SUPPORTED_DIMENSION</code>) biến <code>label</code> thành vector. Đo Cosine: <code>"cooling-off period"</code> vs <code>"free-look"</code> đạt <code>0.91 &ge; 0.88</code> nên gom vào 1 cụm và nhờ LLM (<code>draftModel</code>) hợp nhất tên chuẩn + synonyms.',
+      output: 'Danh sách sạch không trùng lặp: <code>"Cooling-off Period"</code> (synonyms: <code>["free-look"]</code>), <code>"Policy Lapse"</code>...'
+    },
+    {
+      file: '<code>saveDraftVersion("VN", merged, embeddingModel)</code> → <code>OntologyRepository.insertConceptWithVector()</code>',
+      input: '<code>mergedConcepts</code> + bản <code>PUBLISHED</code> cũ (<code>v2</code>) trong Postgres',
+      process: 'Embed vector các concept mới <strong>ngoài Transaction</strong> (tránh giữ lock DB chờ HTTP), rồi mở 1 <code>$transaction</code> thuần ghi Postgres: tạo <code>v3 DRAFT</code> → <strong>Carry-over</strong> chép nguyên concept <code>"Policy Lapse" (CERTIFIED)</code> từ v2 sang → ghi concept mới với <code>PROPOSED</code> + <code>::halfvec</code>.',
+      output: 'Postgres có thêm bản nháp <code>v3 (DRAFT)</code> sẵn sàng chờ người duyệt; bản <code>v2 (PUBLISHED)</code> đang chạy cho khách không bị ảnh hưởng 1ms nào.'
+    }
+  ];
+
+  const trBtns = Array.from(document.querySelectorAll('#tracerNav .tracer-pill'));
+  const trPrev = document.getElementById('tracerPrevBtn');
+  const trNext = document.getElementById('tracerNextBtn');
+  const trBadge = document.getElementById('tracerStepBadge');
+  const trFile = document.getElementById('trFile');
+  const trInput = document.getElementById('trInput');
+  const trProcess = document.getElementById('trProcess');
+  const trOutput = document.getElementById('trOutput');
+  let activeTraceIdx = 0;
+
+  function renderTraceStep(idx) {
+    activeTraceIdx = Math.max(0, Math.min(TRACE_STEPS.length - 1, idx));
+    const st = TRACE_STEPS[activeTraceIdx];
+    trBtns.forEach((b, i) => b.classList.toggle('active', i === activeTraceIdx));
+    if (trBadge) trBadge.textContent = `Bước ${activeTraceIdx + 1} / ${TRACE_STEPS.length}`;
+    if (trFile) trFile.innerHTML = st.file;
+    if (trInput) trInput.innerHTML = st.input;
+    if (trProcess) trProcess.innerHTML = st.process;
+    if (trOutput) trOutput.innerHTML = st.output;
+    if (trPrev) trPrev.disabled = activeTraceIdx === 0;
+    if (trNext) trNext.disabled = activeTraceIdx === TRACE_STEPS.length - 1;
+  }
+  trBtns.forEach((btn, i) => btn.addEventListener('click', () => renderTraceStep(i)));
+  trPrev?.addEventListener('click', () => renderTraceStep(activeTraceIdx - 1));
+  trNext?.addEventListener('click', () => renderTraceStep(activeTraceIdx + 1));
+  renderTraceStep(0);
+</script>
+</body>
+</html>
