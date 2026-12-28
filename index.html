@@ -992,9 +992,11 @@
 ├── src/data/                                           # (@data) Lớp chứa tên DB, Queue, S3
 │   ├── db/                                             # [!] ĐÂY LÀ DYNAMODB CŨ (KHÔNG ĐỤNG!)
 │   ├── rds/                                            # [KB-122] POSTGRES CHÍNH NẰM Ở ĐÂY
+│   │   ├── utils/embeddable-chunk.ts                   # [THẬT] Predicate SQL EMBEDDABLE_CHUNK (lọc parent/trùng/rỗng)
 │   │   ├── repositories/
 │   │   │   ├── index.ts                                # Barrel export tất cả Postgres Repository
 │   │   │   ├── chunk-embedding.repository.ts           # Mẫu ghi halfvec qua raw SQL ($executeRaw)
+│   │   │   ├── document-chunk.repository.ts            # [SỬA KB-123] Thêm hàm sample stratified theo market
 │   │   │   └── ontology.repository.ts                  # [MỚI KB-122]
 │   │   └── ioc-module.ts                               # rdsIocModule bind Postgres Repository
 │   └── queue/queues/
@@ -1019,9 +1021,11 @@
 │   └── (alerts, notifications, guru, product-data...)  # Bỏ qua khi mới làm quen
 │
 └── src/infra/backend-stack/                            # (@infra) Code AWS CDK dựng hạ tầng AWS
+    ├── fwd-kb-studio.stack.ts                          # Stack tổng lắp ghép toàn bộ stack con
     ├── sqs-stack/index.ts                              # Tự quét **/*.queue.ts → tạo Queue + common-dlq
-    ├── sqs-stack/sqs/kb-ontology.queue.ts              # [MỚI KB-123] 8 dòng QueueProps
-    └── doc-pipeline-stack/doc-pipeline.stack.ts        # Mẫu tạo NodejsFunction + SqsEventSource + Secrets</pre>
+    ├── sqs-stack/sqs/kb-ontology.queue.ts              # [MỚI KB-123] 4 dòng QueueProps
+    ├── doc-pipeline-stack/doc-pipeline.stack.ts        # Mẫu tạo NodejsFunction + SqsEventSource + Secrets
+    └── ontology-builder-stack/                         # [MỚI KB-123] Stack riêng cho Lambda ontology-builder</pre>
       </div>
     </section>
 
@@ -1134,12 +1138,12 @@
             <div>
               <div class="t-title">Mắt xích cầu nối bị ẩn nếu chỉ nhìn thư mục: <code>ioc.module.ts</code> &amp; <code>SqsOntologyProcessor</code></div>
               <div class="t-simple">Nhiều bạn đọc <code>index.handler.ts</code> thấy gọi <code>processor.process(record)</code> nhưng không biết làm sao nó nhảy sang được <code>OntologyDraftService</code>. Câu trả lời nằm ở đúng 2 file cầu nối ngắn dưới đây:</div>
-              <pre>// A. src/app/ontology-builder/ioc.module.ts (Dùng helper createIocContainerModule &amp; formatInfraResourceName của repo)
-export const iocModule = createIocContainerModule((bind) =&gt; {
+              <pre>// A. src/app/ontology-builder/ioc.module.ts (Dùng createIocContainerModule &amp; getRuntimeResourceName của repo)
+export const iocModule = createIocContainerModule((bind: IocModuleBindFunction) =&gt; {
   bind(OntologyDraftService).toSelf()
-  bind(SqsQueueEventProcessor)
+  bind&lt;SqsQueueEventProcessor&gt;(SqsQueueEventProcessor)
     .to(SqsOntologyProcessor)
-    .whenTargetNamed(formatInfraResourceName(KbOntologyQueue.name)) // Khớp tên queue thật có prefix môi trường!
+    .whenTargetNamed(KbOntologyQueue.getRuntimeResourceName()) // Khớp tên queue thật lúc chạy có prefix môi trường!
 })
 
 // B. src/app/ontology-builder/processors/sqs-ontology.processor.ts (Đọc message → Gọi Service)
@@ -1583,8 +1587,8 @@ bind(OntologyRepository).toSelf()</pre>
             <rect x="8" y="18" width="218" height="136" rx="10" fill="#161b22" stroke="#38587a"/>
             <text x="117" y="42" text-anchor="middle" fill="#79c0ff" font-size="12.5" font-weight="700">1. Sample (~300 chunks)</text>
             <text x="117" y="65" text-anchor="middle" fill="#c9d1d9" font-size="11">Lọc theo marketCode</text>
-            <text x="117" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">Bỏ parent (!isParentChunk)</text>
-            <text x="117" y="105" text-anchor="middle" fill="#c9d1d9" font-size="11">Bỏ trùng (duplicateId = null)</text>
+            <text x="117" y="85" text-anchor="middle" fill="#c9d1d9" font-size="11">Dùng SQL EMBEDDABLE_CHUNK</text>
+            <text x="117" y="105" text-anchor="middle" fill="#c9d1d9" font-size="11">(bỏ parent, rỗng, trùng)</text>
             <text x="117" y="126" text-anchor="middle" fill="#9da7b3" font-size="11">Rải đều theo từng document</text>
 
             <rect x="252" y="18" width="234" height="136" rx="10" fill="#161b22" stroke="#444c56"/>
@@ -1678,25 +1682,29 @@ export class OntologyDraftService {
             <div class="t-item">
               <div class="t-badge">1</div>
               <div>
-                <div class="t-title">Bước 1: <code>sampleChunks(marketCode, sampleSize)</code> — Rút ~300 đoạn văn chia đều theo từng Document</div>
-                <div class="t-simple">Ticket <code>KB-123</code> yêu cầu <strong>stratified by document</strong> (chia đều theo từng tài liệu), lọc bỏ đoạn cha (dùng <code>isParentChunk</code> từ <code>@data/rds/utils</code>) và bỏ đoạn trùng (<code>duplicateId != null</code>).</div>
-                <pre>private async sampleChunks(marketCode: string, sampleSize: number): Promise&lt;DocumentChunk[]&gt; {
-  // 1. Lấy danh sách documentId của Market để chia đều suất (tránh 1 PDF dài chiếm hết 300 chỗ)
-  const docIds = await this.chunkRepo.findDistinctDocumentIdsByMarket(marketCode)
-  if (docIds.length === 0) return []
-  const perDocQuota = Math.max(1, Math.ceil(sampleSize / docIds.length))
+                <div class="t-title">Bước 1: <code>sampleChunks(marketCode, sampleSize)</code> — Rút ~300 đoạn văn chia đều theo Document bằng <code>EMBEDDABLE_CHUNK</code></div>
+                <div class="t-simple">Kiểm tra trong <code>DocumentChunkRepository</code> hiện tại chưa có hàm lấy mẫu theo <code>marketCode</code>, nên ở <code>KB-123</code> bạn thêm 1 hàm mới (vd: <code>sampleStratifiedByMarket</code>) và tái sử dụng thẳng predicate SQL chuẩn <strong><code>EMBEDDABLE_CHUNK</code></strong> của <code>@data/rds/utils/embeddable-chunk.ts</code> (đã lọc sẵn content khác rỗng, <code>duplicate_id IS NULL</code>, và bỏ cả <code>isParentChunk</code> lẫn <code>chunkType = 'parent'</code> ngay trong Postgres!).</div>
+                <pre>// Trong src/data/rds/repositories/document-chunk.repository.ts (thêm hàm mới tái sử dụng EMBEDDABLE_CHUNK):
+async sampleStratifiedByMarket(marketCode: string, sampleSize: number): Promise&lt;DocumentChunk[]&gt; {
+  // Dùng EMBEDDABLE_CHUNK (bắt buộc alias bảng document_chunk là `c`) + chia đều theo từng document_id:
+  return this.prismaService.client.$queryRaw&lt;DocumentChunk[]&gt;`
+    WITH ranked AS (
+      SELECT c.*, ROW_NUMBER() OVER (PARTITION BY c."document_id" ORDER BY random()) AS rn
+      FROM "document_chunk" c
+      JOIN "document_chunk_version" dcv ON dcv."id" = c."chunk_version_id"
+      JOIN "document" d ON d."id" = c."document_id"
+      WHERE d."market_code" = ${marketCode}
+        AND ${EMBEDDABLE_CHUNK}
+    )
+    SELECT * FROM ranked ORDER BY rn ASC LIMIT ${sampleSize}
+  `
+}
 
-  const picked: DocumentChunk[] = []
-  for (const docId of docIds) {
-    const raw = await this.chunkRepo.findByDocument({ docId, excludeDuplicate: true, limit: perDocQuota * 2 })
-    // 2. Bỏ parent chunk (parent chỉ chứa khung ngữ cảnh lặp lại nội dung child)
-    const childOnly = raw.filter((c) =&gt; !isParentChunk(c)).slice(0, perDocQuota)
-    picked.push(...childOnly)
-    if (picked.length &gt;= sampleSize) break
-  }
-  return picked.slice(0, sampleSize)
+// Trong OntologyDraftService:
+private async sampleChunks(marketCode: string, sampleSize: number): Promise&lt;DocumentChunk[]&gt; {
+  return this.chunkRepo.sampleStratifiedByMarket(marketCode, sampleSize)
 }</pre>
-                <div class="t-tech"><strong>Tại sao phải chia đều theo document (Stratified)?</strong> Nếu Market <code>VN</code> có 1 file hợp đồng dài 500 trang và 9 file quy định ngắn 5 trang, lấy bừa 300 dòng đầu sẽ bỏ sót toàn bộ 9 file ngắn. Ngoài ra, bỏ parent chunk và đoạn trùng tránh cho AI lặp khái niệm và tốn gấp 2-3 lần tiền token.</div>
+                <div class="t-tech"><strong>Cơ chế chia đều cực gọn bằng SQL Window Function:</strong> Đặt <code>ROW_NUMBER() OVER (PARTITION BY c."document_id" ORDER BY random()) AS rn</code> rồi <code>ORDER BY rn ASC LIMIT 300</code>: Postgres sẽ tự động bốc lượt 1 (1 chunk ngẫu nhiên từ MỖI tài liệu), rồi mới tới lượt 2, lượt 3... Nhờ vậy 1 file PDF 500 trang không bao giờ nuốt hết suất của các tài liệu ngắn, lại chạy gọn trong đúng 1 câu SQL và dùng chung chuẩn lọc <code>EMBEDDABLE_CHUNK</code> của toàn repo!</div>
               </div>
             </div>
 
@@ -1921,9 +1929,11 @@ iocContainer.load(
 )
 
 // 3. src/app/ontology-builder/ioc.module.ts &amp; SqsOntologyProcessor (Cầu nối ARN → Service)
-export const iocModule = createIocContainerModule((bind) =&gt; {
+export const iocModule = createIocContainerModule((bind: IocModuleBindFunction) =&gt; {
   bind(OntologyDraftService).toSelf()
-  bind(SqsQueueEventProcessor).to(SqsOntologyProcessor).whenTargetNamed(formatInfraResourceName(KbOntologyQueue.name))
+  bind&lt;SqsQueueEventProcessor&gt;(SqsQueueEventProcessor)
+    .to(SqsOntologyProcessor)
+    .whenTargetNamed(KbOntologyQueue.getRuntimeResourceName())
 })
 
 @injectable()
@@ -1938,7 +1948,8 @@ export class SqsOntologyProcessor implements SqsQueueEventProcessor {
   }
 }
 
-// 4. Trong AWS CDK (copy từ DocPipelineStack nhưng BỎ 3 layer ảnh/PDF &amp; sharp):
+// 4. Tạo Stack riêng trong src/infra/backend-stack/ontology-builder-stack/ (đăng ký ở fwd-kb-studio.stack.ts)
+// Copy mẫu DocPipelineStack nhưng BỎ 3 layer ảnh/PDF &amp; sharp:
 // [MỚI KB-123] Khai báo thêm SQS_KB_ONTOLOGY vào enum MONITORED_WORKER_LAMBDA_NAMES
 new NodejsFunction(this.scope, 'OntologyBuilderSqsWatcher', {
   functionName: formatInfraResourceName(MONITORED_WORKER_LAMBDA_NAMES.SQS_KB_ONTOLOGY),
@@ -1954,7 +1965,8 @@ new NodejsFunction(this.scope, 'OntologyBuilderSqsWatcher', {
           <div class="code-guide">
             <div class="code-guide-title">Giải mã cơ chế nối 4 mảnh từ AWS xuống Service</div>
             <ol>
-              <li><strong>Tại sao cả <code>iocModule</code> lẫn CDK Queue đều phải dùng <code>formatInfraResourceName(...)</code>?</strong> Khi deploy lên các môi trường như <code>dev-henry</code> hay <code>prod</code>, tên Queue thật trên AWS luôn có tiền tố môi trường (vd: <code>dev-henry-fwd-kb-studio-kb-ontology</code>). Nếu bên <code>ioc.module.ts</code> quên gắn prefix giống CDK, lúc Lambda tách tên từ ARN để gọi <code>getNamed</code> sẽ tìm không bao giờ khớp!</li>
+              <li><strong>Cách CDK và App khớp tên queue:</strong> Ở hạ tầng CDK dùng <code>formatInfraResourceName(KbOntologyQueue.name)</code> để dựng queue <code>dev-henry-fwd-kb-studio-kb-ontology</code>; còn ở App runtime (<code>ioc.module.ts</code>) gọi <strong><code>KbOntologyQueue.getRuntimeResourceName()</code></strong> (hàm kế thừa từ lớp cha <code>SqsQueue</code>) để sinh ra đúng chuỗi có prefix đó cho <code>whenTargetNamed(...)</code>!</li>
+              <li><strong>Mỗi worker có 1 stack riêng:</strong> Kiểm tra <code>src/infra/backend-stack/</code> thấy mỗi app đều có thư mục stack riêng (<code>alerts-stack/</code>, <code>metrics-worker-stack/</code>, <code>doc-pipeline-stack/</code>...) rồi lắp chung trong <code>fwd-kb-studio.stack.ts</code>, nên <code>ontology-builder-stack/</code> cũng làm y hệt vậy.</li>
               <li><strong>Tại sao kiểm tra <code>if (!payload.marketCode) throw new Error(...)</code>?</strong> Khi ném lỗi (<code>throw</code>) ra khỏi <code>sqsHandler</code>, AWS SQS tự hiểu tin nhắn đó xử lý thất bại để thử lại rồi đẩy vào <code>common-dlq</code> cho kỹ sư xem lại; ngược lại khi <code>ontology.enabled === false</code> ta <code>return null</code> nhẹ nhàng để SQS xóa tin nhắn bình thường.</li>
               <li><strong>Tại sao bỏ 3 layer <code>sharp</code>/<code>ghostScript</code>/<code>graphicsMagick</code>?</strong> 3 layer đó nặng hàng trăm MB chỉ dùng để cắt ảnh/PDF ở <code>doc-pipeline</code>; Lambda <code>ontology-builder</code> chỉ đọc text DB và gọi AI nên bỏ đi sẽ khởi động (cold-start) nhanh hơn hẳn.</li>
             </ol>
@@ -2517,6 +2529,37 @@ export {
               <li>Giấu chi tiết file con bên trong, tránh vòng lặp import khi chạy lệnh kiểm tra PR <code>npm run lint:circular</code>.</li>
             </ol>
           </div>
+
+          <h4>Thật #13 — <code>src/app/doc-pipeline/ioc.module.ts</code> &amp; <code>src/data/rds/utils/embeddable-chunk.ts</code>: Named Binding &amp; Predicate SQL chuẩn</h4>
+          <div class="flow-strip"><span>Cầu nối thật:</span> <span class="flow-pill">KbChunkQueue.getRuntimeResourceName()</span> → <span class="flow-pill">whenTargetNamed(...)</span> | <span class="flow-pill">EMBEDDABLE_CHUNK</span> → lọc SQL</div>
+          <p>Hai mảnh code thật cực giá trị: (1) cách `doc-pipeline` bind Queue với Processor dùng <code>getRuntimeResourceName()</code>, và (2) điều kiện SQL dùng chung để lọc chunk hợp lệ (bỏ rỗng, bỏ trùng, bỏ parent chunk).</p>
+          <pre>// File A: kb-100-wt/src/app/doc-pipeline/ioc.module.ts (trích đoạn bind Queue &amp; Service)
+export const iocModule = createIocContainerModule(
+  (bind: IocModuleBindFunction) =&gt; {
+    bind&lt;SqsQueueEventProcessor&gt;(SqsQueueEventProcessor)
+      .to(SqsKbDocumentEventProcessor)
+      .whenTargetNamed(KbDocumentQueue.getRuntimeResourceName())
+
+    bind&lt;SqsQueueEventProcessor&gt;(SqsQueueEventProcessor)
+      .to(SqsKbChunkEventProcessor)
+      .whenTargetNamed(KbChunkQueue.getRuntimeResourceName())
+
+    bind(KbChunkEmbeddingService).toSelf()
+    bind(TopicGenerationService).toSelf()
+    bind(DocumentProcessService).toSelf()
+  }
+)
+
+// File B: kb-100-wt/src/data/rds/utils/embeddable-chunk.ts (trọn vẹn)
+import { Prisma } from '@prisma/client'
+
+/** Ingestion's embeddable chunk predicate; the chunk table must be aliased c. */
+export const EMBEDDABLE_CHUNK = Prisma.sql`
+  COALESCE(c."content", '') &lt;&gt; ''
+  AND c."duplicate_id" IS NULL
+  AND NOT COALESCE(c."metadata" -&gt; 'isParentChunk' = 'true'::jsonb, false)
+  AND NOT COALESCE(c."metadata" -&gt;&gt; 'chunkType' = 'parent', false)
+`</pre>
         </div>
 
         <!-- TAB 3: REAL AI RETRY, SECRET CONFIG & EMBEDDING -->
@@ -3106,7 +3149,7 @@ this.queueWatcherLambda.addEventSource(
     },
     {
       file: '<code>sampleChunks("VN", 300)</code> → vòng lặp gọi <code>proposeBatch(batch, model)</code>',
-      input: '300 chunk con của market <code>VN</code> chia đều theo từng document (<code>stratified</code>), đã bỏ parent chunk via <code>isParentChunk</code> (<code>@data/rds/utils</code>) &amp; bỏ <code>duplicateId != null</code>',
+      input: '300 chunk con của market <code>VN</code> chia đều theo từng document (<code>ROW_NUMBER() OVER (PARTITION BY document_id)</code>), lọc trực tiếp trong SQL qua predicate chuẩn <strong><code>EMBEDDABLE_CHUNK</code></strong> (<code>@data/rds/utils</code>) để bỏ rỗng, trùng &amp; parent chunk',
       process: 'Chia 15 lô (20 đoạn/lô) gọi LiteLLM kèm <code>zodResponseFormat</code>. Nếu AI trả JSON lỗi, <code>@Retry</code> tự gửi lại câu sai kèm lời nhắc tối đa 3 lần như <code>TopicGenerationService</code>.',
       output: 'Danh sách thô ví dụ: <code>"cooling-off period"</code> (lô 1), <code>"free-look"</code> (lô 4), <code>"Policy Lapse"</code> (lô 7)...'
     },
